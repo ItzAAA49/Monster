@@ -203,7 +203,7 @@
     drawFeatureField(nearField,nearScroll*1.02,GROUND+1,'#050c13','near');
 
     // Layered, slow mist gives depth without obscuring the characters.
-    for(let band=0;band<3;band++){
+    if(VISUAL_SETTINGS.ambientEffects) for(let band=0;band<3;band++){
       const mistX=mod(-worldDistance*WORLD_PIXELS_PER_METRE*(.12+band*.05)+band*370,1500)-260;
       const mist=ctx.createLinearGradient(0,260+band*42,0,355+band*42);
       mist.addColorStop(0,'rgba(95,133,166,0)');
@@ -378,8 +378,8 @@
 
   function drawEyes(points,intensity=0){
     const level=typeof intensity==='boolean'?(intensity?1:0):clamp(intensity,0,1);
-    ctx.save();ctx.shadowColor='rgba(255,28,54,'+(.35+level*.65)+')';ctx.shadowBlur=7+level*27;
-    ctx.fillStyle=level>.72?'#ffdae0':level>.35?'#ff8390':'#bd4458';
+    ctx.save();ctx.shadowColor='rgba(255,28,54,'+(.35+level*.65)+')';ctx.shadowBlur=VISUAL_SETTINGS.glowEffects?7+level*27:0;
+    ctx.fillStyle=!VISUAL_SETTINGS.glowEffects?'#713441':level>.72?'#ffdae0':level>.35?'#ff8390':'#bd4458';
     for(const p of points){ctx.beginPath();ctx.ellipse(p[0],p[1],p[2]||4,p[3]||2.7,p[4]||0,0,TAU);ctx.fill();}
     ctx.restore();
   }
@@ -415,8 +415,8 @@
     const lean=.12+leap*.11+swipe*.08-landing*.03;
     ctx.save();
     const aura=ctx.createRadialGradient(x+40*scale,ground-155*scale,4,x+40*scale,ground-155*scale,205*scale);
-    aura.addColorStop(0,'rgba(140,8,27,'+(.10+glowLevel*.17)+')');
-    aura.addColorStop(.5,'rgba(70,3,16,'+(.06+glowLevel*.10)+')');
+    aura.addColorStop(0,'rgba(140,8,27,'+(VISUAL_SETTINGS.glowEffects?.10+glowLevel*.17:0)+')');
+    aura.addColorStop(.5,'rgba(70,3,16,'+(VISUAL_SETTINGS.glowEffects?.06+glowLevel*.10:0)+')');
     aura.addColorStop(1,'rgba(0,0,0,0)');
     ctx.fillStyle=aura;ctx.fillRect(x-210*scale,ground-350*scale,480*scale,380*scale);
     ctx.restore();
