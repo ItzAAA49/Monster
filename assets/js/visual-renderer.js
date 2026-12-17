@@ -616,6 +616,71 @@
     ctx.restore();
   }
 
+  function drawDemonRoar(x,ground,time,scale=1,glowLevel=1){
+    // Front-facing roar is reserved exclusively for the caught/capture state.
+    const flare=.85+.15*Math.sin(time*12);
+    ctx.save();
+    const aura=ctx.createRadialGradient(x,ground-170*scale,4,x,ground-170*scale,250*scale);
+    aura.addColorStop(0,'rgba(176,4,31,.32)');aura.addColorStop(.55,'rgba(84,0,18,.18)');aura.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=aura;ctx.fillRect(x-260*scale,ground-380*scale,520*scale,400*scale);ctx.restore();
+    withSilhouette('rgba(255,20,45,.98)',()=>{
+      ctx.strokeStyle='rgba(255,55,75,.9)';ctx.lineWidth=1.5;
+      ctx.translate(x,ground);ctx.scale(scale,scale);
+      // Both wings open only for the roar, forming a broad crown-like outline.
+      for(const side of [-1,1]){
+        ctx.save();ctx.scale(side,1);ctx.rotate(-.04+Math.sin(time*8)*.025);
+        ctx.beginPath();ctx.moveTo(16,-154);
+        ctx.bezierCurveTo(54,-189,86,-239,144,-277);
+        ctx.bezierCurveTo(133,-241,120,-214,101,-191);
+        ctx.bezierCurveTo(150,-222,190,-210,215,-184);
+        ctx.bezierCurveTo(169,-177,139,-155,116,-128);
+        ctx.bezierCurveTo(163,-144,190,-122,198,-94);
+        ctx.bezierCurveTo(135,-102,82,-107,28,-92);
+        ctx.closePath();fillPath();
+        ctx.strokeStyle='rgba(201,39,62,.55)';ctx.lineWidth=1.2;
+        ctx.beginPath();ctx.moveTo(16,-154);ctx.quadraticCurveTo(88,-210,144,-277);
+        ctx.moveTo(16,-154);ctx.quadraticCurveTo(111,-185,215,-184);
+        ctx.moveTo(16,-154);ctx.quadraticCurveTo(105,-128,198,-94);ctx.stroke();
+        ctx.restore();
+      }
+      // Mantle, chest, abdomen and planted legs.
+      ctx.beginPath();ctx.moveTo(-35,-134);
+      ctx.bezierCurveTo(-72,-118,-70,-88,-48,-72);
+      ctx.bezierCurveTo(-29,-56,29,-56,48,-72);
+      ctx.bezierCurveTo(70,-88,72,-118,35,-134);
+      ctx.bezierCurveTo(19,-148,-19,-148,-35,-134);ctx.closePath();fillPath();
+      taperedBezier(-19,-75,-38,-50,-42,-22,-53,-3,30,20);
+      taperedBezier(19,-75,38,-50,42,-22,53,-3,30,20);
+      drawFoot(-53,-2,1,1.2);drawFoot(53,-2,1,1.2);
+      // Raised shoulders and forearms frame the roaring head.
+      for(const side of [-1,1]){
+        taperedBezier(side*38,-142,side*62,-161,side*83,-178,side*103,-190,28,16);
+        taperedBezier(side*103,-190,side*119,-193,side*133,-180,side*145,-169,16,9);
+        drawClaw(side*145,-169,1.15);
+      }
+      // Front-facing skull and broad jaw; only this state has paired glowing eyes.
+      ctx.beginPath();ctx.moveTo(-49,-211);
+      ctx.bezierCurveTo(-52,-248,-28,-273,0,-275);
+      ctx.bezierCurveTo(28,-273,52,-248,49,-211);
+      ctx.bezierCurveTo(45,-185,25,-169,0,-167);
+      ctx.bezierCurveTo(-25,-169,-45,-185,-49,-211);ctx.closePath();fillPath();
+      ctx.beginPath();ctx.moveTo(-29,-188);
+      ctx.bezierCurveTo(-17,-174,17,-174,29,-188);
+      ctx.bezierCurveTo(24,-165,13,-154,0,-154);
+      ctx.bezierCurveTo(-13,-154,-24,-165,-29,-188);ctx.closePath();fillPath();
+      // Crown horns spread outward and curve upward.
+      ctx.beginPath();ctx.moveTo(-30,-248);
+      ctx.bezierCurveTo(-66,-258,-86,-287,-75,-318);
+      ctx.bezierCurveTo(-54,-293,-36,-282,-20,-262);ctx.closePath();fillPath();
+      ctx.beginPath();ctx.moveTo(30,-248);
+      ctx.bezierCurveTo(66,-258,86,-287,75,-318);
+      ctx.bezierCurveTo(54,-293,36,-282,20,-262);ctx.closePath();fillPath();
+      drawEyes([[-19,-223,7,4,0],[19,-223,7,4,0]],glowLevel*flare);
+      ctx.save();ctx.shadowColor='#ff1e3d';ctx.shadowBlur=24;ctx.fillStyle='rgba(255,35,58,.8)';
+      ctx.beginPath();ctx.ellipse(0,-184,12,7,0,0,TAU);ctx.fill();ctx.restore();
+    });
+  }
+
   function drawWolf(x,ground,time,danger) {
     const gait=time*11.2;
     withSilhouette(danger?'rgba(255,45,65,.55)':'rgba(151,190,220,.22)',()=>{
@@ -727,7 +792,7 @@
     });
   }
   function drawMonster(type,x,ground,time,danger,scale=1,roaring=false,glowLevel=.35){
-    if(type==='demon') drawDemonKing(x,ground,time,danger,scale,roaring,glowLevel);
+    if(type==='demon'){if(roaring)drawDemonRoar(x,ground,animationTime,scale,glowLevel);else drawDemonKing(x,ground,time,danger,scale,false,glowLevel);}
     else if(type==='wolf'){ctx.save();ctx.translate(x,ground);ctx.scale(scale,scale);drawWolf(0,0,time,danger);ctx.restore();}
     else if(type==='golem'){ctx.save();ctx.translate(x,ground);ctx.scale(scale,scale);drawGolem(0,0,time,danger);ctx.restore();}
     else if(type==='dragon'){ctx.save();ctx.translate(x,ground);ctx.scale(scale,scale);drawDragon(0,0,time,danger);ctx.restore();}
@@ -837,7 +902,7 @@
     if(displayGap>23.2&&!caught){
       drawDistantDemonEyes(displayGap,animationTime,glowLevel);
     }else{
-      drawMonster(monsterType,demonX,GROUND-2,animationTime,displayGap<=16,demonScale,caught||displayGap<=.25,glowLevel);
+      drawMonster(monsterType,demonX,GROUND-2,animationTime,displayGap<=16,demonScale,caught||caught,glowLevel);
     }
 
     const runnerPhase=topVisible?mod(worldDistance/STRIDE_DISTANCE,1)*8:mod(animationTime/.60,1)*8;
