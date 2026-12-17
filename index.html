@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#050a12">
-  <meta name="description" content="打って、走れ。捕まるな。2Dローマ字タイピングゲーム Monster">
-  <title>Monster — タイピング・エスケープ</title>
+  <meta name="description" content="月夜の森を駆け抜ける2Dローマ字タイピングゲーム Monster">
+  <title>Monster — Typing Escape</title>
   <link rel="stylesheet" href="assets/css/pages.css">
 </head>
 <body class="page-home">
@@ -14,16 +14,80 @@
       <a class="brand" href="index.html">MONSTER<span> / TYPING ESCAPE</span></a>
       <div class="nav-links"><a href="records.html">記録</a><a href="how-to.html">遊び方</a></div>
     </nav>
-    <section class="hero-panel">
+
+    <section class="hero-panel menu-hero" aria-label="Monster メニュー">
       <canvas class="hero-scene" id="homeSceneCanvas" width="960" height="560" aria-hidden="true"></canvas>
-      <div class="hero-eyes" aria-hidden="true"><i></i><i></i></div>
-      <div class="eyebrow">A 2D TYPING ESCAPE GAME</div>
-      <h1>Monster</h1>
-      <p class="hero-copy">打って、走れ。<strong>捕まるな。</strong></p>
-      <p class="hero-description">正しく速く打つほど、ゴールへ近づく。<br>背後から迫る魔王を振り切れ。</p>
-      <a class="button-primary" href="game.html">逃走開始 <span>→</span></a>
-      <div class="hero-meta"><span>STAGE 01</span><b>DEMON KING'S DOMAIN</b><span class="meta-dot">●</span><span>ROMAJI TYPING</span></div>
+      <div class="menu-content">
+        <div class="menu-brandline">A 2D TYPING ESCAPE GAME</div>
+        <h1 class="menu-logo">Monster<span class="logo-eye">◉</span></h1>
+        <p class="menu-tagline">打って、走れ。魔王から逃げ切れ。</p>
+
+        <section class="menu-view" id="menuMain" aria-labelledby="menuMainTitle">
+          <h2 id="menuMainTitle">MAIN MENU</h2>
+          <div class="menu-actions">
+            <button class="menu-button menu-button-primary" data-menu="play" type="button"><span>PLAY</span><small>プレイ</small><b>›</b></button>
+            <button class="menu-button" data-menu="settings" type="button"><span>SETTINGS</span><small>設定</small><b>›</b></button>
+            <button class="menu-button" data-menu="credits" type="button"><span>CREDITS</span><small>クレジット</small><b>›</b></button>
+          </div>
+        </section>
+
+        <section class="menu-view" id="menuPlay" hidden aria-labelledby="menuPlayTitle">
+          <div class="menu-view-heading"><button class="menu-back" data-back="main" type="button">← 戻る</button><span>SELECT MODE</span></div>
+          <h2 id="menuPlayTitle">プレイモード</h2>
+          <div class="mode-actions">
+            <button class="mode-card" id="endlessMode" type="button"><span class="mode-symbol">∞</span><strong>ENDLESS</strong><small>エンドレス</small><em>捕まるまで走り続けろ。</em></button>
+            <button class="mode-card" id="normalMode" type="button"><span class="mode-symbol">◆</span><strong>NORMAL</strong><small>ノーマル</small><em>レベルを選んでゴールを目指せ。</em></button>
+          </div>
+        </section>
+
+        <section class="menu-view" id="menuLevels" hidden aria-labelledby="menuLevelsTitle">
+          <div class="menu-view-heading"><button class="menu-back" data-back="play" type="button">← モード選択</button><span>NORMAL MODE</span></div>
+          <h2 id="menuLevelsTitle">レベル選択</h2>
+          <p class="menu-caption">全12段階。数字が大きいほど魔王の追跡が速くなる。</p>
+          <div class="level-grid" id="levelGrid">
+            <button type="button" data-level="1"><b>01</b><span>魔王の森</span><small>入門</small></button>
+            <button type="button" data-level="2"><b>02</b><span>狼の森</span><small>初級</small></button>
+            <button type="button" data-level="3"><b>03</b><span>巨像の洞窟</span><small>初級</small></button>
+            <button type="button" data-level="4"><b>04</b><span>竜の火山</span><small>中級</small></button>
+            <button type="button" data-level="5"><b>05</b><span>影の回廊</span><small>中級</small></button>
+            <button type="button" data-level="6"><b>06</b><span>深淵の森</span><small>中級</small></button>
+            <button type="button" data-level="7"><b>07</b><span>狂狼の峠</span><small>上級</small></button>
+            <button type="button" data-level="8"><b>08</b><span>古代巨像</span><small>上級</small></button>
+            <button type="button" data-level="9"><b>09</b><span>黒炎竜の巣</span><small>上級</small></button>
+            <button type="button" data-level="10"><b>10</b><span>影王の祭壇</span><small>極級</small></button>
+            <button type="button" data-level="11"><b>11</b><span>終焉の森</span><small>極級</small></button>
+            <button type="button" data-level="12"><b>12</b><span>魔王城</span><small>最終</small></button>
+          </div>
+        </section>
+
+        <section class="menu-view" id="menuSettings" hidden aria-labelledby="menuSettingsTitle">
+          <div class="menu-view-heading"><button class="menu-back" data-back="main" type="button">← 戻る</button><span>VISUAL SETTINGS</span></div>
+          <h2 id="menuSettingsTitle">設定</h2>
+          <p class="menu-caption">表示効果を切り替えられます。設定はこの端末に保存されます。</p>
+          <div class="setting-list">
+            <label class="setting-row"><span><b>赤い発光・警告演出</b><small>魔王の目や接近時の赤い演出</small></span><input type="checkbox" id="settingGlow" checked></label>
+            <label class="setting-row"><span><b>霧・火の粉</b><small>背景の環境エフェクト</small></span><input type="checkbox" id="settingParticles" checked></label>
+            <label class="setting-row"><span><b>転倒時の画面揺れ</b><small>ミスしたときのカメラ演出</small></span><input type="checkbox" id="settingShake" checked></label>
+          </div>
+          <p class="settings-saved" id="settingsSaved" aria-live="polite">設定は自動保存されます。</p>
+        </section>
+
+        <section class="menu-view" id="menuCredits" hidden aria-labelledby="menuCreditsTitle">
+          <div class="menu-view-heading"><button class="menu-back" data-back="main" type="button">← 戻る</button><span>PROJECT INFORMATION</span></div>
+          <h2 id="menuCreditsTitle">クレジット</h2>
+          <div class="credits-list">
+            <div><span>GAME</span><b>Monster — Typing Escape</b></div>
+            <div><span>GENRE</span><b>2D 横スクロール・タイピングゲーム</b></div>
+            <div><span>VISUAL</span><b>Canvas / Procedural Drawing</b></div>
+            <div><span>TECHNOLOGY</span><b>HTML · CSS · JavaScript</b></div>
+            <div><span>STORAGE</span><b>ブラウザ内ローカル保存</b></div>
+          </div>
+          <p class="credits-note">このゲームはブラウザ上で動作するオリジナル作品です。</p>
+        </section>
+        <div class="menu-footer">MONSTER TYPING ESCAPE <span>·</span> NIGHT FOREST PROJECT</div>
+      </div>
     </section>
+
     <section class="quick-stats" aria-label="自己記録">
       <div class="quick-stat"><span>ベストタイム</span><strong id="homeBestTime">--:--.-</strong></div>
       <div class="quick-stat"><span>最高ランク</span><strong id="homeBestRank">--</strong></div>
@@ -33,5 +97,6 @@
   </main>
   <script src="assets/js/home.js" defer></script>
   <script src="assets/js/page-visuals.js" defer></script>
+  <script src="assets/js/menu.js" defer></script>
 </body>
 </html>
