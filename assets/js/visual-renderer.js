@@ -33,6 +33,7 @@
   let runnerVelocity = 0;
   let wasStumbling = false;
   let stumbleTime = 0;
+  let recoveryTime = 0;
   let lastFrame = 0;
   let hasProgressSample = false;
   const WORLD_PIXELS_PER_METRE = 80;
@@ -280,7 +281,7 @@
     for(const key of keys)out[key]=cat(RUN_FRAMES[(i+7)%8][key],RUN_FRAMES[i][key],RUN_FRAMES[(i+1)%8][key],RUN_FRAMES[(i+2)%8][key]);
     return out;
   }
-  function drawHuman(x,ground,phase,motion,fallProgress=0,boost=false){
+  function drawHuman(x,ground,phase,motion,fallProgress=0,boost=false,recoveryProgress=0){
     const active=clamp(motion,0,1);
     const pose=sampleRunFrame(phase);
     const lerp=(a,b,t)=>a+(b-a)*t;
@@ -294,8 +295,9 @@
     withSilhouette('rgba(174,211,235,.42)',()=>{
       ctx.strokeStyle='rgba(178,214,236,.52)';ctx.lineWidth=1.25;
       ctx.translate(x,ground+bob+fall*7);
-      if(fallProgress>0){
-        ctx.save();ctx.translate(-fall*12,fall*10);ctx.rotate(fall*.95);
+      const downPose=fallProgress>0?fallProgress:(recoveryProgress>0?1-smooth(0,1,recoveryProgress):0);
+      if(downPose>.025){
+        ctx.save();ctx.translate(-downPose*12,downPose*10);ctx.rotate(downPose*.95);
         // Compact trip pose: head stays attached to the shoulders as the torso pitches down.
         taperedBezier(-17,-57,-33,-47,-42,-29,-49,-14,18,12);
         taperedBezier(13,-51,30,-38,40,-25,49,-17,13,8);
@@ -783,9 +785,14 @@
     const progress=readNumber('goalLabel',0);
     const gap=readNumber('gapLabel',25);
     const combo=readNumber('comboValue',0);
-    if(stumbling&&!wasStumbling)stumbleTime=0;
+    if(stumbling&&!wasStumbling){stumbleTime=0;recoveryTime=0;}
     if(stumbling)stumbleTime+=dt;
-    else stumbleTime=0;
+    else{
+      stumbleTime=0;
+      if(wasStumbling)recoveryTime=.001;
+      else if(recoveryTime>0)recoveryTime+=dt;
+      if(recoveryTime>.34)recoveryTime=0;
+    }
     wasStumbling=stumbling;
 
     if(topVisible&&!paused&&!countdown&&!caught&&!stumbling){
@@ -800,7 +807,7 @@
       }
       previousProgress=progress;hasProgressSample=true;
       animationTime+=dt;
-    }else if(!topVisible&&!paused){
+    }else if(!topVisible&&!paused&&!countdown){
       // Showcase motion on the title page; pause/countdown screens remain still.
       animationTime+=dt*.42;
       runnerVelocity=0;
@@ -831,7 +838,8 @@
     const runnerPhase=topVisible?mod(worldDistance/STRIDE_DISTANCE,1)*8:mod(animationTime/.60,1)*8;
     const fallProgress=stumbling?clamp(stumbleTime/.5,0,1):0;
     drawRunnerDust(PLAYER_X,GROUND+3,runnerPhase,motion);
-    drawHuman(PLAYER_X,GROUND+3,runnerPhase,topVisible?motion:1,fallProgress,boost);
+    const recoveryProgress=recoveryTime>0?clamp(recoveryTime/.34,0,1):0;
+    drawHuman(PLAYER_X,GROUND+3,runnerPhase,topVisible?motion:1,fallProgress,boost,recoveryProgress);
     drawSpeedLines(combo,running,stumbling,motion);
 
     // Contact shadow and a faint cool rim light keep the runner grounded and readable.
@@ -850,7 +858,5 @@
     }
     requestAnimationFrame(render);
   }
-  requestAnimationFrame(render);
-
   requestAnimationFrame(render);
 })();
