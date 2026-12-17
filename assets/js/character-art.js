@@ -42,23 +42,24 @@ function drawRunnerArm(ctx,shoulder,elbow,wrist,front){
 function drawRunner(ctx,x,ground,phase=0,motion=1,fall=0,boost=false,recover=0,scale=1){
  const down=fall>0?clamp(fall,0,1):(recover>0?1-smooth(0,1,recover):0),run=clamp(motion,0,1)*(1-down*.92),t=phase/8*TAU;
  const bob=run*(1+Math.max(0,Math.cos(t*2))*2)+(boost?2*run:0);ctx.save();ctx.translate(x,ground+bob+down*15);ctx.scale(scale,scale);ctx.rotate(-.12-(boost?.08:0)+down*.85);
- const pose=(p,side)=>{const s=Math.sin(p),lift=Math.max(0,Math.cos(p)),hip={x:side?9:-8,y:-48};return{hip,knee:{x:hip.x+s*24+(s>0?5:-7),y:-24-lift*10},ankle:{x:hip.x+9+s*42,y:-lift*31},angle:-lift*.48+(s<-.4?.12:0)};};
+ const pose=(p,side)=>{const s=Math.sin(p),lift=Math.max(0,Math.cos(p)),hip={x:side?9:-8,y:-63};return{hip,knee:{x:hip.x+s*24+(s>0?5:-7),y:-33-lift*12},ankle:{x:hip.x+9+s*42,y:-lift*31},angle:-lift*.48+(s<-.4?.12:0)};};
  const rear=pose(t+Math.PI,0),front=pose(t,1);drawRunnerLeg(ctx,rear.hip,rear.knee,rear.ankle,false,rear.angle);
- const rs=Math.sin(t+Math.PI)*18;drawRunnerArm(ctx,{x:-8,y:-94},{x:-20+rs*.62,y:-73},{x:-30+rs,y:-55},false);
- ctx.beginPath();ctx.moveTo(-16,-53);ctx.bezierCurveTo(-27,-63,-24,-79,-19,-91);ctx.bezierCurveTo(-16,-105,-5,-112,9,-110);
+ const rs=Math.sin(t+Math.PI)*18;drawRunnerArm(ctx,{x:-8,y:-101},{x:-20+rs*.62,y:-80},{x:-30+rs,y:-63},false);
+ ctx.beginPath();ctx.moveTo(-16,-63);ctx.bezierCurveTo(-27,-73,-24,-89,-19,-101);ctx.bezierCurveTo(-16,-115,-5,-122,9,-120);
  ctx.bezierCurveTo(24,-108,32,-97,30,-84);ctx.bezierCurveTo(28,-72,22,-61,25,-53);ctx.bezierCurveTo(17,-44,2,-42,-9,-47);
  ctx.bezierCurveTo(-12,-48,-15,-50,-16,-53);ctx.closePath();ctx.fillStyle=INK;ctx.fill();ctx.strokeStyle='rgba(171,214,239,.5)';ctx.lineWidth=1.35;ctx.stroke();
- contour(ctx,[[-17,-91],[-7,-103,6,-106],[20,-99]],'rgba(184,220,242,.32)',1.2);contour(ctx,[[-12,-69],[-1,-63,11,-65],[21,-72]],'rgba(160,197,223,.22)',1);
- limb(ctx,{x:8,y:-103},{x:25,y:-125},15,10,'rgba(171,214,239,.38)',-2);
- ctx.beginPath();ctx.moveTo(13,-143);ctx.bezierCurveTo(16,-155,29,-160,40,-153);ctx.bezierCurveTo(49,-147,51,-137,48,-130);ctx.lineTo(57,-125);
+ contour(ctx,[[-17,-101],[-7,-113,6,-116],[20,-109]],'rgba(184,220,242,.32)',1.2);contour(ctx,[[-12,-80],[-1,-72,11,-74],[21,-83]],'rgba(160,197,223,.22)',1);
+ limb(ctx,{x:8,y:-111},{x:25,y:-129},15,10,'rgba(171,214,239,.38)',-2);
+ ctx.save();ctx.translate(32,-138);ctx.scale(.72,.72);ctx.translate(-32,138);
+ctx.beginPath();ctx.moveTo(13,-143);ctx.bezierCurveTo(16,-155,29,-160,40,-153);ctx.bezierCurveTo(49,-147,51,-137,48,-130);ctx.lineTo(57,-125);
  ctx.quadraticCurveTo(50,-119,41,-122);ctx.bezierCurveTo(32,-116,21,-121,16,-129);ctx.bezierCurveTo(11,-134,10,-139,13,-143);ctx.closePath();
  ctx.fillStyle=INK;ctx.fill();ctx.strokeStyle=RIM;ctx.lineWidth=1.2;ctx.stroke();
  ctx.beginPath();ctx.moveTo(15,-140);ctx.bezierCurveTo(7,-148,9,-156,17,-163);ctx.bezierCurveTo(19,-155,24,-156,27,-165);
  ctx.bezierCurveTo(32,-157,38,-160,43,-164);ctx.bezierCurveTo(50,-156,48,-149,43,-145);ctx.closePath();ctx.fillStyle=INK;ctx.fill();ctx.strokeStyle='rgba(171,214,239,.38)';ctx.lineWidth=.9;ctx.stroke();
  contour(ctx,[[44,-145],[53,-141,57,-135],[51,-132,46,-134],[42,-128]],'rgba(190,223,244,.5)',1.1);
- ctx.beginPath();ctx.ellipse(29,-140,2.5,4,.1,0,TAU);ctx.strokeStyle='rgba(165,203,229,.4)';ctx.lineWidth=.8;ctx.stroke();
+ ctx.beginPath();ctx.ellipse(29,-140,2.5,4,.1,0,TAU);ctx.strokeStyle='rgba(165,203,229,.4)';ctx.lineWidth=.8;ctx.stroke();ctx.restore();
  drawRunnerLeg(ctx,front.hip,front.knee,front.ankle,true,front.angle);
- const as=Math.sin(t+Math.PI)*20;drawRunnerArm(ctx,{x:17,y:-96},{x:27+as*.62,y:-75+Math.max(0,Math.cos(t+Math.PI))*4},{x:39+as*1.05,y:-57+Math.max(0,Math.cos(t+Math.PI))*8},true);
+ const as=Math.sin(t+Math.PI)*20;drawRunnerArm(ctx,{x:17,y:-104},{x:27+as*.62,y:-83+Math.max(0,Math.cos(t+Math.PI))*4},{x:39+as*1.05,y:-65+Math.max(0,Math.cos(t+Math.PI))*8},true);
  contour(ctx,[[7,-106],[19,-111,29,-104],[34,-94]],'rgba(178,220,244,.24)',1.2);ctx.restore();
 }
 function demonFoot(ctx,x,y,angle=0,scale=1){
