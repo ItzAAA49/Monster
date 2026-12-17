@@ -134,6 +134,7 @@
   let pendingCompletionRemaining = 0;
   let totalCorrect = 0, totalMisses = 0, combo = 0, maxCombo = 0, score = 0;
   let animationTime = 0, lastTimestamp = 0, toastRemaining = 0, shake = 0, missFlash = 0;
+  let backgroundScroll = 0, backgroundSpeed = 0;
   let imeActive = false, imeFallbackTimer = 0, hudAccumulator = 0, resultIsClear = false;
   let currentPromptStartLength = 0;
   let savedData = loadSave();
@@ -393,6 +394,9 @@
 
   function update(dt) {
     if (state === 'title' || state === 'playing') animationTime += dt;
+    const backgroundTarget = state === 'playing' && stumbleRemaining <= 0 ? 185 : 0;
+    backgroundSpeed += (backgroundTarget - backgroundSpeed) * Math.min(1, dt * 3.2);
+    if (state === 'playing' && stumbleRemaining <= 0) backgroundScroll += backgroundSpeed * dt;
     if (toastRemaining > 0) { toastRemaining -= dt; if (toastRemaining <= 0) el.warningToast.hidden = true; }
     if (shake > 0) shake = Math.max(0, shake - dt);
     if (missFlash > 0) {
@@ -438,105 +442,170 @@
     hudAccumulator += dt; updateHud();
   }
 
+  // Deterministic pseudo-random scenery: object positions are derived from
+  // world tile indices, so the scenery never runs out, even after thousands of metres.
+  function noise(n, salt = 0) {
+    let x = (Math.imul(n | 0, 374761393) + Math.imul(salt | 0, 668265263)) | 0;
+    x = Math.imul(x ^ (x >>> 13), 1274126177);
+    return ((x ^ (x >>> 16)) >>> 0) / 4294967295;
+  }
   function drawBackground() {
     const sky = ctx.createLinearGradient(0, 0, 0, HEIGHT);
-    sky.addColorStop(0, '#071322'); sky.addColorStop(.52, '#122432'); sky.addColorStop(1, '#192a2c');
+    sky.addColorStop(0, '#050d19'); sky.addColorStop(.55, '#10202d'); sky.addColorStop(1, '#1a292b');
     ctx.fillStyle = sky; ctx.fillRect(0, 0, WIDTH, HEIGHT);
-    // Distant moon.
-    ctx.save(); ctx.shadowColor = 'rgba(171,222,240,.46)'; ctx.shadowBlur = 32;
-    ctx.fillStyle = 'rgba(204,229,236,.72)'; ctx.beginPath(); ctx.arc(780, 100, 34, 0, Math.PI * 2); ctx.fill(); ctx.restore();
-    ctx.fillStyle = 'rgba(15,31,44,.9)'; ctx.beginPath(); ctx.arc(795, 87, 31, 0, Math.PI * 2); ctx.fill();
-    // Far hills: slowest parallax.
-    const farScroll = progress * 1.0;
-    ctx.fillStyle = '#0c1b28'; ctx.beginPath(); ctx.moveTo(0, 320);
-    for (let x = 0; x <= WIDTH + 24; x += 24) {
-      const y = 285 + Math.sin((x + farScroll) * .012) * 16 + Math.sin(x * .031) * 9;
-      ctx.lineTo(x, y);
+    // Moon and distant mountain silhouettes.
+    ctx.save(); ctx.shadowColor = 'rgba(192,224,242,.38)'; ctx.shadowBlur = 34;
+    ctx.fillStyle = 'rgba(193,220,233,.72)'; ctx.beginPath(); ctx.arc(790, 92, 31, 0, Math.PI*2); ctx.fill(); ctx.restore();
+    ctx.fillStyle = 'rgba(10,23,34,.9)'; ctx.beginPath(); ctx.arc(802, 81, 29, 0, Math.PI*2); ctx.fill();
+    const far = backgroundScroll * .12;
+    ctx.fillStyle = '#0a1825'; ctx.beginPath(); ctx.moveTo(0, 335);
+    for (let x=0;x<=WIDTH+12;x+=12) {
+      const wx=x+far;
+      const y=294+Math.sin(wx*.0031)*17+Math.sin(wx*.0087+1.7)*9+Math.sin(wx*.0011)*13;
+      ctx.lineTo(x,y);
     }
-    ctx.lineTo(WIDTH, HEIGHT); ctx.lineTo(0, HEIGHT); ctx.closePath(); ctx.fill();
-    // Midground trees.
-    const midScroll = progress * 2.0;
-    for (let i = -2; i < 20; i++) drawTree(i * 76 - (midScroll % 76), 398, 105 + ((i * 41 + 900) % 82), (i + 3) % 3, false);
-    // Foreground silhouettes move faster.
-    const nearScroll = progress * 4.1;
-    for (let i = -2; i < 27; i++) drawTree(i * 52 - (nearScroll % 52), 424, 76 + ((i * 29 + 700) % 65), (i + 1) % 3, true);
-    const ground = ctx.createLinearGradient(0, GROUND_Y, 0, HEIGHT);
-    ground.addColorStop(0, '#273a31'); ground.addColorStop(1, '#0b171a');
-    ctx.fillStyle = ground; ctx.fillRect(0, GROUND_Y, WIDTH, HEIGHT - GROUND_Y);
-    ctx.strokeStyle = 'rgba(139,181,153,.3)'; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(0, GROUND_Y + 1); ctx.lineTo(WIDTH, GROUND_Y + 1); ctx.stroke();
-    for (let i = -1; i < 28; i++) {
-      const x = i * 48 - (nearScroll * 1.2 % 48);
-      ctx.fillStyle = 'rgba(139,169,132,.25)'; ctx.fillRect(x, GROUND_Y + 22 + (i % 3) * 10, 17, 2);
+    ctx.lineTo(WIDTH,GROUND_Y+8);ctx.lineTo(0,GROUND_Y+8);ctx.closePath();ctx.fill();
+    // Far tree line, medium trees, and close branches use separate parallax speeds.
+    drawSceneryLayer(backgroundScroll*.24, 310, 260, 0, 1);
+    drawSceneryLayer(backgroundScroll*.52, 395, 205, 1, 2);
+    drawSceneryLayer(backgroundScroll*.88, 425, 150, 2, 3);
+    // The ground is always an opaque full-width surface; its markings tile seamlessly.
+    const ground=ctx.createLinearGradient(0,GROUND_Y,0,HEIGHT);
+    ground.addColorStop(0,'#1b302d');ground.addColorStop(1,'#071115');
+    ctx.fillStyle=ground;ctx.fillRect(0,GROUND_Y,WIDTH,HEIGHT-GROUND_Y);
+    ctx.fillStyle='rgba(142,177,158,.32)';ctx.fillRect(0,GROUND_Y,WIDTH,2);
+    const spacing=72, offset=backgroundScroll*1.18;
+    const first=Math.floor(offset/spacing)-1;
+    for(let tile=first;tile<first+Math.ceil(WIDTH/spacing)+3;tile++){
+      const x=tile*spacing-(offset%spacing);
+      const r=noise(tile,91), y=GROUND_Y+18+noise(tile,93)*72;
+      ctx.strokeStyle='rgba(137,169,143,.24)';ctx.lineWidth=1.5;
+      ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+7+r*12,y-1-noise(tile,95)*3);ctx.stroke();
+      if(noise(tile,97)>.48){ctx.fillStyle='rgba(6,16,18,.55)';ctx.beginPath();ctx.ellipse(x+32,y+17,5+noise(tile,99)*8,2,0,0,Math.PI*2);ctx.fill();}
     }
   }
-  function drawTree(x, baseY, height, variant, near = false) {
-    const trunkW = near ? 15 : 11;
-    ctx.fillStyle = near ? '#101c20' : '#0b1924'; ctx.fillRect(x - trunkW / 2, baseY - height * .58, trunkW, height * .58);
-    ctx.fillStyle = near ? '#122326' : '#10212d'; ctx.beginPath();
-    const crownY = baseY - height;
-    ctx.moveTo(x, crownY); ctx.lineTo(x - 27 - variant * 4, baseY - height * .44);
-    ctx.lineTo(x - 12, baseY - height * .48); ctx.lineTo(x - 34, baseY - height * .12);
-    ctx.lineTo(x + 30, baseY - height * .12); ctx.lineTo(x + 13, baseY - height * .5);
-    ctx.lineTo(x + 33 + variant * 3, baseY - height * .45); ctx.closePath(); ctx.fill();
+  function drawSceneryLayer(scroll, baseY, height, layer, density) {
+    const spacing = layer===0?235:layer===1?172:124;
+    const offset = scroll % spacing;
+    const first = Math.floor(scroll/spacing)-2;
+    const count = Math.ceil(WIDTH/spacing)+5;
+    for(let j=0;j<count;j++){
+      const tile=first+j, r=noise(tile,layer*31+7), r2=noise(tile,layer*31+13);
+      const x=tile*spacing-offset+(r-.5)*spacing*.38;
+      const h=height*(.48+r2*.66);
+      const width=(layer===2?1.25:1)*(17+r*24);
+      const ground=baseY+(r2-.5)*12;
+      drawPineSilhouette(x,ground,h,width,layer,r);
+      if(layer>0 && noise(tile,layer*31+19)>.37) drawRockSilhouette(x+spacing*(.22+r*.22),ground+3,8+r2*13);
+      if(layer===2 && noise(tile,layer*31+23)>.22) drawGrassSilhouette(x+spacing*.34,ground+5,noise(tile,layer*31+29));
+    }
   }
+  function drawPineSilhouette(x,base,height,width,layer,seed) {
+    ctx.fillStyle=layer===0?'#0b1924':layer===1?'#09151c':'#071114';
+    ctx.beginPath();ctx.moveTo(x-width*.12,base-height*.18);
+    ctx.bezierCurveTo(x-width*.32,base-height*.43,x-width*.7,base-height*.55,x-width*.44,base-height*.66);
+    ctx.bezierCurveTo(x-width*.2,base-height*.73,x-width*.42,base-height*.88,x,base-height);
+    ctx.bezierCurveTo(x+width*.34,base-height*.82,x+width*.28,base-height*.72,x+width*.54,base-height*.63);
+    ctx.bezierCurveTo(x+width*.79,base-height*.51,x+width*.31,base-height*.38,x+width*.2,base-height*.18);
+    ctx.lineTo(x+width*.12,base);ctx.closePath();ctx.fill();
+    ctx.fillRect(x-width*.045,base-height*.22,width*.09,height*.22);
+  }
+  function drawRockSilhouette(x,y,r) {
+    ctx.fillStyle='#081218';ctx.beginPath();ctx.moveTo(x-r*1.4,y);
+    ctx.bezierCurveTo(x-r*1.5,y-r*.6,x-r*.7,y-r*1.3,x-r*.15,y-r);
+    ctx.bezierCurveTo(x+r*.35,y-r*1.4,x+r*1.3,y-r*.6,x+r*1.4,y);
+    ctx.closePath();ctx.fill();
+  }
+  function drawGrassSilhouette(x,y,seed) {
+    ctx.strokeStyle='#081417';ctx.lineWidth=2.3;ctx.lineCap='round';
+    for(let k=0;k<3;k++){const dx=(k-1)*4,h=8+seed*9+k*2;ctx.beginPath();ctx.moveTo(x+dx,y);ctx.quadraticCurveTo(x+dx-3,y-h*.6,x+dx+(seed-.5)*8,y-h);ctx.stroke();}
+  }
+  // Stage-one slime is a heavy, deforming shadow mass with a clean silhouette.
   function drawSlime(x, groundY, time, danger) {
-    const bob = Math.sin(time * 4.8) * 5, squash = 1 + Math.sin(time * 4.8 + .6) * .055;
-    const bodyY = groundY - 35 + bob;
-    ctx.save(); ctx.translate(x, bodyY); ctx.scale(1.02 * squash, .98 / squash);
-    ctx.shadowColor = danger ? 'rgba(255,45,70,.92)' : 'rgba(88,205,191,.62)'; ctx.shadowBlur = danger ? 28 : 18;
-    const grad = ctx.createLinearGradient(-43, -44, 42, 46);
-    grad.addColorStop(0, '#476b73'); grad.addColorStop(.5, '#1a4651'); grad.addColorStop(1, '#0b242e');
-    ctx.fillStyle = grad; ctx.beginPath(); ctx.moveTo(-47, 28);
-    ctx.quadraticCurveTo(-50, -8, -25, -35); ctx.quadraticCurveTo(-7, -57, 15, -42);
-    ctx.quadraticCurveTo(48, -29, 48, 12); ctx.quadraticCurveTo(49, 42, 20, 45);
-    ctx.quadraticCurveTo(-24, 49, -42, 38); ctx.quadraticCurveTo(-49, 35, -47, 28); ctx.fill();
-    ctx.shadowColor = danger ? 'rgba(255,40,60,1)' : 'rgba(255,73,100,.8)'; ctx.shadowBlur = danger ? 22 : 13;
-    ctx.fillStyle = danger ? '#ff9b9e' : '#ff7185';
-    ctx.beginPath(); ctx.ellipse(-11, -10, 5.2, danger ? 4 : 3.3, -.13, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.ellipse(13, -10, 5.2, danger ? 4 : 3.3, .13, 0, Math.PI * 2); ctx.fill();
+    const phase=time*5.2, impact=Math.max(0,Math.sin(phase+.4));
+    const squash=1+Math.sin(phase)*.09, stretch=1/squash;
+    ctx.save();ctx.translate(x,groundY);ctx.scale(squash,stretch);
+    ctx.shadowColor=danger?'rgba(255,48,72,.82)':'rgba(110,202,220,.28)';ctx.shadowBlur=danger?25:12;
+    ctx.fillStyle='#02070b';ctx.strokeStyle='rgba(165,204,222,.24)';ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.moveTo(-48,0);
+    ctx.bezierCurveTo(-58,-9,-49,-28,-36,-42);
+    ctx.bezierCurveTo(-24,-55,-22,-69,-5,-68);
+    ctx.bezierCurveTo(11,-72,18,-55,29,-49);
+    ctx.bezierCurveTo(48,-38,56,-17,49,-4);
+    ctx.bezierCurveTo(42,8,25,8,12,5);
+    ctx.bezierCurveTo(-2,14,-28,10,-48,0);ctx.closePath();ctx.fill();ctx.stroke();
+    // Weighted lower lobes ripple independently to suggest a viscous creature.
+    ctx.beginPath();ctx.moveTo(-42,-2);ctx.quadraticCurveTo(-32,8,-20,2);ctx.quadraticCurveTo(-5,12,8,3);ctx.quadraticCurveTo(25,11,43,-1);ctx.stroke();
+    ctx.shadowColor=danger?'#ff344f':'#ff617b';ctx.shadowBlur=danger?22:13;ctx.fillStyle=danger?'#ff8c9c':'#ff708a';
+    ctx.beginPath();ctx.ellipse(-13,-39,4.2,3.1,-.12,0,Math.PI*2);ctx.fill();
+    ctx.beginPath();ctx.ellipse(14,-39,4.2,3.1,.12,0,Math.PI*2);ctx.fill();
     ctx.restore();
   }
+  // A 16-phase sprint cycle. Every limb is a Bezier anatomical silhouette,
+  // driven by the same gait phase to preserve shoulder/hip/knee/elbow alignment.
   function drawPlayer(x, ground, time, fallen) {
-    ctx.save(); ctx.translate(x, ground);
-    if (fallen) { ctx.rotate(-.72); ctx.translate(-4, 6); }
-    const stride = fallen ? 0 : Math.sin(time * 13) * 13;
-    const armSwing = fallen ? 0 : Math.sin(time * 13 + Math.PI) * 10;
-    ctx.strokeStyle = '#101923'; ctx.lineWidth = 13; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(-5, -30); ctx.lineTo(-13 + stride, -4); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(6, -30); ctx.lineTo(12 - stride, -4); ctx.stroke();
-    ctx.fillStyle = '#142638'; ctx.beginPath(); ctx.roundRect(-17, -77, 34, 52, 9); ctx.fill();
-    ctx.fillStyle = '#68cfc7'; ctx.beginPath(); ctx.moveTo(-15, -66); ctx.lineTo(12, -66); ctx.lineTo(15, -55); ctx.lineTo(-12, -53); ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = '#1a2a39'; ctx.lineWidth = 10;
-    ctx.beginPath(); ctx.moveTo(-12, -68); ctx.lineTo(-23 - armSwing * .35, -45); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(12, -68); ctx.lineTo(22 + armSwing * .35, -48); ctx.stroke();
-    ctx.fillStyle = '#172634'; ctx.beginPath(); ctx.arc(0, -94, 18, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#9adbd4'; ctx.beginPath(); ctx.arc(6, -97, 2.3, 0, Math.PI * 2); ctx.fill();
-    if (!fallen && gap <= 4 && state === 'playing') {
-      ctx.fillStyle = '#9ddfe4'; ctx.beginPath(); ctx.ellipse(21, -101, 2.4, 5, -.35, 0, Math.PI * 2); ctx.fill();
+    ctx.save();ctx.translate(x,ground);
+    const phase=((time*2.25)%(Math.PI*2));
+    if(fallen){
+      const t=Math.min(1,Math.max(0,(.5-stumbleRemaining)/.5));
+      ctx.rotate(-.12-t*.48);ctx.translate(-t*10, t*3);
+      drawFallenHuman(t);
+    }else{
+      const p=phase, swing=Math.sin(p), lift=Math.max(0,Math.cos(p));
+      const frontLeg={hipX:1,hipY:-48,kneeX:1+swing*19,kneeY:-27-lift*12,footX:1+swing*38,footY:-3-lift*19};
+      const backLeg={hipX:-1,hipY:-48,kneeX:-1-swing*19,kneeY:-25+lift*7,footX:-1-swing*35,footY:-2+lift*4};
+      const armA=Math.sin(p+Math.PI), armB=-armA;
+      ctx.lineJoin='round';ctx.lineCap='round';
+      // Far limbs first; pure black fill with a restrained cool rim.
+      limb(frontLeg.hipX-1,frontLeg.hipY,frontLeg.kneeX-1,frontLeg.kneeY,frontLeg.footX-1,frontLeg.footY,8,7);
+      limb(-8,-70,-18+armA*23,-54-armA*8,-25+armA*36,-36-armA*13,6.2,5.5);
+      // Torso, pelvis, neck and head as a single anatomically proportioned profile.
+      ctx.fillStyle='#010407';ctx.strokeStyle='rgba(187,216,235,.34)';ctx.lineWidth=1.25;
+      ctx.beginPath();ctx.moveTo(-13,-76);
+      ctx.bezierCurveTo(-10,-85,5,-88,13,-79);
+      ctx.bezierCurveTo(19,-68,17,-57,12,-48);
+      ctx.bezierCurveTo(8,-42,9,-36,13,-30);
+      ctx.bezierCurveTo(2,-25,-12,-28,-17,-35);
+      ctx.bezierCurveTo(-12,-45,-15,-57,-18,-67);
+      ctx.closePath();ctx.fill();ctx.stroke();
+      ctx.beginPath();ctx.ellipse(2,-96,11,14,-.12,0,Math.PI*2);ctx.fill();ctx.stroke();
+      // Near arm swings opposite to the near leg.
+      limb(10,-73,18+armB*22,-56-armB*7,25+armB*34,-39-armB*11,6.5,5.6);
+      limb(frontLeg.hipX+1,frontLeg.hipY,frontLeg.kneeX+1,frontLeg.kneeY,frontLeg.footX+1,frontLeg.footY,9,7.5);
+      // Small foot silhouettes keep ground contact readable in flight and landing phases.
     }
     ctx.restore();
+  }
+  function limb(hx,hy,kx,ky,fx,fy,upper,lower) {
+    ctx.fillStyle='#010407';ctx.strokeStyle='rgba(183,214,233,.32)';ctx.lineWidth=1.15;
+    ctx.beginPath();ctx.moveTo(hx-upper*.55,hy);
+    ctx.bezierCurveTo(hx-upper,hy+10,kx-upper*.48,ky-8,kx,ky);
+    ctx.bezierCurveTo(kx+upper*.45,ky+8,fx-lower,fy-2,fx+lower,fy);
+    ctx.bezierCurveTo(fx+lower+5,fy+2,fx+lower+2,fy+5,fx-lower+1,fy+5);
+    ctx.bezierCurveTo(fx-5,fy+4,kx-lower*.45,ky+9,kx-lower*.55,ky+1);
+    ctx.bezierCurveTo(kx-upper*.6,ky-7,hx+upper*.55,hy+8,hx+upper*.55,hy);
+    ctx.closePath();ctx.fill();ctx.stroke();
+  }
+  function drawFallenHuman(t) {
+    ctx.fillStyle='#010407';ctx.strokeStyle='rgba(183,214,233,.32)';ctx.lineWidth=1.2;
+    ctx.beginPath();ctx.moveTo(-25,-23);ctx.bezierCurveTo(-15,-34,2,-32,13,-24);ctx.bezierCurveTo(25,-17,35,-16,45,-19);ctx.lineTo(53,-14);ctx.lineTo(37,-8);ctx.bezierCurveTo(15,-8,3,-12,-9,-11);ctx.bezierCurveTo(-22,-8,-34,-12,-35,-19);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.beginPath();ctx.ellipse(-32,-25,10,10,-.3,0,Math.PI*2);ctx.fill();ctx.stroke();
+    limb(-12,-21,-24,-11,-33,-4,6,5);limb(9,-19,24,-12,36,-9,6,5);
   }
   function drawSpeedLines() {
     if (combo < 10 || state !== 'playing' || stumbleRemaining > 0) return;
-    ctx.save(); ctx.strokeStyle = `rgba(121,230,221,${Math.min(.32, .09 + combo / 160)})`; ctx.lineWidth = 2;
-    for (let i = 0; i < 5; i++) {
-      const y = GROUND_Y - 24 - i * 19, offset = (animationTime * (70 + i * 12)) % 120;
-      ctx.beginPath(); ctx.moveTo(PLAYER_X - 105 - offset, y); ctx.lineTo(PLAYER_X - 62 - offset, y); ctx.stroke();
-    }
+    ctx.save();ctx.strokeStyle=`rgba(121,230,221,${Math.min(.32,.09+combo/160)})`;ctx.lineWidth=2;
+    for(let i=0;i<5;i++){const y=GROUND_Y-24-i*19,offset=(animationTime*(70+i*12))%120;ctx.beginPath();ctx.moveTo(PLAYER_X-105-offset,y);ctx.lineTo(PLAYER_X-62-offset,y);ctx.stroke();}
     ctx.restore();
   }
   function drawScene() {
     ctx.save();
-    if (shake > 0) { const strength = shake * 11; ctx.translate(Math.sin(animationTime * 70) * strength, Math.cos(animationTime * 53) * strength * .4); }
+    if(shake>0){const strength=shake*11;ctx.translate(Math.sin(animationTime*70)*strength,Math.cos(animationTime*53)*strength*.4);}
     drawBackground();
-    const monsterX = PLAYER_X - Math.min(MAX_GAP, Math.max(0, gap)) / MAX_GAP * (PLAYER_X - 42);
-    drawSlime(monsterX, GROUND_Y - 5, animationTime, gap <= 15);
-    drawPlayer(PLAYER_X, GROUND_Y + 3, animationTime, stumbleRemaining > 0);
+    const monsterX=PLAYER_X-Math.min(MAX_GAP,Math.max(0,gap))/MAX_GAP*(PLAYER_X-42);
+    drawSlime(monsterX,GROUND_Y,animationTime,gap<=15);
+    drawPlayer(PLAYER_X,GROUND_Y+3,animationTime,stumbleRemaining>0);
     drawSpeedLines();
-    const glow = ctx.createLinearGradient(0, GROUND_Y - 35, 0, GROUND_Y + 22);
-    glow.addColorStop(0, 'rgba(108,196,183,0)'); glow.addColorStop(.7, 'rgba(108,196,183,.08)'); glow.addColorStop(1, 'rgba(108,196,183,0)');
-    ctx.fillStyle = glow; ctx.fillRect(0, GROUND_Y - 35, WIDTH, 65);
     ctx.restore();
   }
 
