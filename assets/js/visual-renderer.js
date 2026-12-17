@@ -27,11 +27,11 @@
     { name:'shadow', sky:['#020307','#06090f','#090b12'], far:'#080b13', mid:'#05070d', near:'#020408', ground:['#11151b','#020307'], moon:'rgba(0,0,0,0)', haze:'rgba(94,115,148,.06)', accent:'rgba(102,132,174,.16)' }
   ];
   const stageQuery = Number(new URLSearchParams(location.search).get('visualStage') || new URLSearchParams(location.search).get('level') || 1);
-  const stageNumber = Number.isFinite(stageQuery) ? Math.max(1,Math.floor(stageQuery)) : 1;
-  const stageIndex = (stageNumber - 1) % THEMES.length;
-  const theme = THEMES[stageIndex];
-  const MONSTERS = ['demon','wolf','golem','dragon','shadow'];
-  const monsterType = MONSTERS[stageIndex];
+  const stageNumber = Number.isFinite(stageQuery) ? Math.max(1,Math.min(12,Math.floor(stageQuery))) : 1;
+  const THEME_BY_LEVEL = [0,1,2,3,4,0,1,2,3,4,3,4];
+  const MONSTER_BY_LEVEL = ['demon','wolf','golem','dragon','shadow','demon','wolf','golem','dragon','shadow','dragon','demon'];
+  const theme = THEMES[THEME_BY_LEVEL[stageNumber-1]];
+  const monsterType = MONSTER_BY_LEVEL[stageNumber-1];
   const VISUAL_SETTINGS = { glowEffects:true, ambientEffects:true, screenShake:true };
   try { Object.assign(VISUAL_SETTINGS,JSON.parse(localStorage.getItem('monsterTypingSettings_v1')||'{}')); } catch (_) {}
 
