@@ -26,11 +26,14 @@
     { name:'volcanic', sky:['#100b12','#24171d','#261c20'], far:'#21151a', mid:'#130f14', near:'#0b0b10', ground:['#302326','#0a0b10'], moon:'rgba(223,161,139,.42)', haze:'rgba(180,90,78,.10)', accent:'rgba(222,104,79,.22)' },
     { name:'shadow', sky:['#020307','#06090f','#090b12'], far:'#080b13', mid:'#05070d', near:'#020408', ground:['#11151b','#020307'], moon:'rgba(0,0,0,0)', haze:'rgba(94,115,148,.06)', accent:'rgba(102,132,174,.16)' }
   ];
-  const stageQuery = Number(new URLSearchParams(location.search).get('visualStage') || 1);
-  const stageIndex = clamp((Number.isFinite(stageQuery) ? stageQuery : 1) - 1, 0, 4);
+  const stageQuery = Number(new URLSearchParams(location.search).get('visualStage') || new URLSearchParams(location.search).get('level') || 1);
+  const stageNumber = Number.isFinite(stageQuery) ? Math.max(1,Math.floor(stageQuery)) : 1;
+  const stageIndex = (stageNumber - 1) % THEMES.length;
   const theme = THEMES[stageIndex];
   const MONSTERS = ['demon','wolf','golem','dragon','shadow'];
   const monsterType = MONSTERS[stageIndex];
+  const VISUAL_SETTINGS = { glowEffects:true, ambientEffects:true, screenShake:true };
+  try { Object.assign(VISUAL_SETTINGS,JSON.parse(localStorage.getItem('monsterTypingSettings_v1')||'{}')); } catch (_) {}
 
   let animationTime = 0;
   let worldDistance = 0;
@@ -595,6 +598,7 @@
       ctx.restore();
     }
     // A few ember particles trail from the torn mantle.
+    if(VISUAL_SETTINGS.ambientEffects){
     ctx.save();
     for(let i=0;i<7;i++){
       const drift=mod(time*25+i*37,140);
@@ -603,6 +607,7 @@
       ctx.beginPath();ctx.ellipse(x-60*scale+mod(i*51+time*17,150)*scale,ground-30*scale-drift*scale,1.4,2.6,.2,0,TAU);ctx.fill();
     }
     ctx.restore();
+    }
   }
   function drawClaw(x,y,scale=1){
     ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
@@ -891,13 +896,14 @@
     const reveal=smooth(0,1,proximity);
     const demonScale=.22+.92*reveal;
     const demonX=82+reveal*360;
-    const glowLevel=clamp(.12+proximity*.88+(caught?.3:0),0,1);
+    const glowLevel=VISUAL_SETTINGS.glowEffects?clamp(.12+proximity*.88+(caught?.3:0),0,1):0.04;
     const motion=stumbling?0:smooth(.08,.95,runnerVelocity);
     const boost=combo>=20&&running&&!stumbling;
 
     ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,W,H);
+    if(VISUAL_SETTINGS.screenShake&&stumbling&&stumbleTime<.24){const j=(.24-stumbleTime)*13;ctx.translate(Math.sin(animationTime*72)*j,Math.cos(animationTime*61)*j*.35);}
     drawBackground();
-    drawThreatAtmosphere(displayGap,animationTime);
+    if(VISUAL_SETTINGS.glowEffects)drawThreatAtmosphere(displayGap,animationTime);
 
     if(displayGap>23.2&&!caught){
       drawDistantDemonEyes(displayGap,animationTime,glowLevel);
