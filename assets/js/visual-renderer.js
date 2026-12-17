@@ -908,7 +908,7 @@
     if(displayGap>23.2&&!caught){
       drawDistantDemonEyes(displayGap,animationTime,glowLevel);
     }else{
-      drawMonster(monsterType,demonX,GROUND-2,animationTime,displayGap<=16,demonScale,caught||caught,glowLevel);
+      drawMonster(monsterType,demonX,GROUND-2,animationTime,displayGap<=16,demonScale,caught,glowLevel);
     }
 
     const runnerPhase=topVisible?mod(worldDistance/STRIDE_DISTANCE,1)*8:mod(animationTime/.60,1)*8;
