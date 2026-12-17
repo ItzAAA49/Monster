@@ -579,14 +579,9 @@
     shadow.addColorStop(0,'rgba(92,142,165,.30)');shadow.addColorStop(1,'rgba(0,0,0,0)');
     ctx.fillStyle=shadow;ctx.fillRect(PLAYER_X-75,GROUND-6,150,45);
     if(caught){
-      ctx.save();ctx.globalAlpha=.34+.12*Math.sin(animationTime*9);
+      // The shared DemonRoar artwork already owns the front-facing capture pose and claws.
+      ctx.save();ctx.globalAlpha=.30+.12*Math.sin(animationTime*9);
       ctx.fillStyle='#a60020';ctx.fillRect(0,0,W,H);ctx.restore();
-      // Closing claw silhouettes sweep in at the capture beat.
-      withSilhouette('rgba(255,24,48,.95)',()=>{
-        ctx.translate(PLAYER_X+14,GROUND-120);
-        ctx.rotate(-.25+Math.sin(animationTime*7)*.05);
-        drawClaw(-2,-35,2.1);
-      });
     }
     requestAnimationFrame(render);
   }
