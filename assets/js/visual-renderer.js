@@ -24,7 +24,7 @@
   const stageQuery = Number(new URLSearchParams(location.search).get('visualStage') || 1);
   const stageIndex = clamp((Number.isFinite(stageQuery) ? stageQuery : 1) - 1, 0, 4);
   const theme = THEMES[stageIndex];
-  const MONSTERS = ['slime','wolf','golem','dragon','shadow'];
+  const MONSTERS = ['demon','wolf','golem','dragon','shadow'];
   const monsterType = MONSTERS[stageIndex];
 
   let animationTime = 0;
@@ -274,6 +274,158 @@
       drawEyes([[-12,-22,4.5,3.2,-.1],[13,-22,4.5,3.2,.1]],danger);
     });
   }
+
+  // A towering demon king replaces the soft opening slime.
+  function drawDemonKing(x,ground,time,danger) {
+    const breath=Math.sin(time*2.25)*2.3;
+    const cloak=Math.sin(time*2.05)*.045;
+    ctx.save();
+    const aura=ctx.createRadialGradient(x+4,ground-132,8,x+4,ground-132,178);
+    aura.addColorStop(0,danger?'rgba(150,8,25,.3)':'rgba(66,5,17,.2)');
+    aura.addColorStop(.45,danger?'rgba(91,3,17,.16)':'rgba(38,3,13,.12)');
+    aura.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=aura;ctx.fillRect(x-190,ground-310,390,340);
+    ctx.restore();
+
+    withSilhouette(danger?'rgba(255,20,45,.88)':'rgba(116,20,39,.48)',()=>{
+      ctx.translate(x,ground+breath);
+      ctx.scale(1.16,1.13);
+
+      // Torn royal mantle, with an animated ragged hem.
+      ctx.save();ctx.translate(-14,-108);ctx.rotate(cloak);
+      ctx.beginPath();ctx.moveTo(-20,-46);
+      ctx.bezierCurveTo(-67,-61,-98,-88,-130,-112);
+      ctx.bezierCurveTo(-117,-78,-132,-50,-151,-24);
+      ctx.bezierCurveTo(-128,-29,-116,-18,-121,2);
+      ctx.bezierCurveTo(-105,-8,-91,0,-96,22);
+      ctx.bezierCurveTo(-71,12,-59,31,-62,49);
+      ctx.bezierCurveTo(-35,37,-21,28,-10,13);
+      ctx.bezierCurveTo(4,-8,8,-28,-20,-46);ctx.closePath();fillPath();
+      ctx.restore();
+
+      // Barbed tail curling behind the legs.
+      ctx.beginPath();ctx.moveTo(-28,-57);
+      ctx.bezierCurveTo(-73,-48,-96,-22,-110,-35);
+      ctx.bezierCurveTo(-125,-51,-111,-76,-91,-82);
+      ctx.bezierCurveTo(-107,-61,-99,-48,-88,-50);
+      ctx.bezierCurveTo(-69,-55,-66,-88,-42,-91);
+      ctx.bezierCurveTo(-22,-94,-14,-76,-28,-57);ctx.closePath();fillPath();
+      ctx.beginPath();ctx.moveTo(-91,-80);
+      ctx.bezierCurveTo(-104,-102,-99,-119,-87,-132);
+      ctx.bezierCurveTo(-90,-111,-78,-106,-70,-119);
+      ctx.bezierCurveTo(-69,-99,-78,-87,-91,-80);ctx.closePath();fillPath();
+
+      // Heavy digitigrade legs and hooked feet.
+      taperedBezier(-22,-78,-37,-56,-39,-25,-51,-5,29,20);
+      taperedBezier(19,-78,33,-54,39,-26,46,-5,29,20);
+      for(const side of [-1,1]){
+        const fx=side*55;
+        ctx.beginPath();ctx.moveTo(fx-14,-9);
+        ctx.bezierCurveTo(fx-8,-20,fx+9,-18,fx+14,-7);
+        ctx.bezierCurveTo(fx+10,5,fx-9,9,fx-17,2);ctx.closePath();fillPath();
+        for(let claw=0;claw<3;claw++){
+          const cx=fx+(claw-1)*8;
+          ctx.beginPath();ctx.moveTo(cx-3,1);
+          ctx.quadraticCurveTo(cx+2,5,cx+5,1);
+          ctx.quadraticCurveTo(cx+8,10,cx+1,14);
+          ctx.quadraticCurveTo(cx-2,8,cx-3,1);ctx.closePath();fillPath();
+        }
+      }
+
+      // Broad armor-like shoulders, massive chest and narrow waist.
+      ctx.beginPath();ctx.moveTo(-22,-145);
+      ctx.bezierCurveTo(-45,-151,-57,-137,-60,-119);
+      ctx.bezierCurveTo(-64,-101,-48,-85,-36,-78);
+      ctx.bezierCurveTo(-22,-67,21,-67,37,-79);
+      ctx.bezierCurveTo(54,-91,66,-111,57,-132);
+      ctx.bezierCurveTo(49,-150,30,-153,15,-145);
+      ctx.bezierCurveTo(5,-140,-8,-140,-22,-145);ctx.closePath();fillPath();
+      ctx.beginPath();ctx.moveTo(-39,-137);
+      ctx.bezierCurveTo(-61,-159,-91,-158,-104,-139);
+      ctx.bezierCurveTo(-89,-142,-79,-132,-73,-116);
+      ctx.bezierCurveTo(-64,-104,-47,-106,-35,-119);ctx.closePath();fillPath();
+      ctx.beginPath();ctx.moveTo(35,-138);
+      ctx.bezierCurveTo(56,-160,85,-155,99,-135);
+      ctx.bezierCurveTo(82,-140,75,-128,70,-111);
+      ctx.bezierCurveTo(59,-102,43,-108,31,-120);ctx.closePath();fillPath();
+
+      // Shoulder horns and long clawed arms.
+      for(const side of [-1,1]){
+        ctx.save();ctx.translate(side*61,-132);ctx.scale(side,1);
+        ctx.beginPath();ctx.moveTo(-2,0);
+        ctx.bezierCurveTo(5,-18,15,-35,31,-45);
+        ctx.bezierCurveTo(26,-23,24,-8,13,8);ctx.closePath();fillPath();
+        ctx.beginPath();ctx.moveTo(4,-3);
+        ctx.bezierCurveTo(21,-19,34,-20,45,-18);
+        ctx.bezierCurveTo(31,-8,20,1,8,8);ctx.closePath();fillPath();
+        ctx.restore();
+
+        const sx=side*48;
+        taperedBezier(sx,-132,sx+side*10,-112,sx+side*19,-91,sx+side*21,-77,25,18);
+        taperedBezier(sx+side*21,-77,sx+side*24,-59,sx+side*31,-46,sx+side*35,-35,18,11);
+        const hx=sx+side*35,hy=-35;
+        ctx.beginPath();ctx.moveTo(hx-8,hy-5);
+        ctx.bezierCurveTo(hx+1,hy-14,hx+12,hy-7,hx+11,hy+3);
+        ctx.bezierCurveTo(hx+8,hy+13,hx-4,hy+12,hx-9,hy+5);ctx.closePath();fillPath();
+        for(let finger=0;finger<4;finger++){
+          const fx=hx+side*(finger*4-5),fy=hy+3+Math.abs(finger-1.5)*2;
+          taperedBezier(fx,fy,fx+side*3,fy+8,fx+side*7,fy+15,fx+side*10,fy+19,7,1.8);
+        }
+      }
+
+      // Neck and angular skull.
+      taperedBezier(-3,-157,-1,-147,1,-142,8,-137,25,19);
+      ctx.beginPath();ctx.moveTo(-15,-184);
+      ctx.bezierCurveTo(-19,-201,-8,-219,12,-221);
+      ctx.bezierCurveTo(34,-222,49,-207,48,-189);
+      ctx.bezierCurveTo(47,-177,56,-166,49,-157);
+      ctx.bezierCurveTo(38,-145,11,-147,-2,-157);
+      ctx.bezierCurveTo(-12,-163,-18,-173,-15,-184);ctx.closePath();fillPath();
+      ctx.beginPath();ctx.moveTo(20,-163);
+      ctx.bezierCurveTo(35,-168,52,-165,62,-157);
+      ctx.bezierCurveTo(51,-149,35,-148,22,-153);ctx.closePath();fillPath();
+
+      // Crown of enormous swept horns and smaller crown barbs.
+      ctx.beginPath();ctx.moveTo(-9,-207);
+      ctx.bezierCurveTo(-29,-220,-46,-240,-40,-263);
+      ctx.bezierCurveTo(-29,-250,-17,-243,-13,-226);
+      ctx.bezierCurveTo(-17,-250,-9,-268,5,-278);
+      ctx.bezierCurveTo(1,-254,6,-232,11,-216);ctx.closePath();fillPath();
+      ctx.beginPath();ctx.moveTo(26,-211);
+      ctx.bezierCurveTo(42,-232,57,-246,76,-246);
+      ctx.bezierCurveTo(61,-231,57,-213,43,-199);
+      ctx.bezierCurveTo(61,-211,79,-215,96,-208);
+      ctx.bezierCurveTo(75,-194,58,-187,42,-183);ctx.closePath();fillPath();
+      ctx.beginPath();ctx.moveTo(1,-218);
+      ctx.bezierCurveTo(-2,-239,9,-256,22,-266);
+      ctx.bezierCurveTo(17,-244,24,-230,29,-215);ctx.closePath();fillPath();
+      for(const side of [-1,1]){
+        ctx.save();ctx.translate(side*26,-207);ctx.scale(side,1);
+        ctx.beginPath();ctx.moveTo(0,0);
+        ctx.bezierCurveTo(6,-13,17,-20,29,-20);
+        ctx.bezierCurveTo(19,-9,13,0,4,8);ctx.closePath();fillPath();
+        ctx.restore();
+      }
+      drawEyes([[19,-190,5.3,3.1,.08],[38,-190,5.3,3.1,.08]],danger);
+      ctx.save();ctx.shadowColor=danger?'rgba(255,15,40,.9)':'rgba(164,23,45,.55)';
+      ctx.shadowBlur=danger?17:8;ctx.fillStyle=danger?'rgba(255,72,87,.9)':'rgba(154,32,52,.7)';
+      ctx.beginPath();ctx.ellipse(7,-111,3.1,6,.2,0,TAU);ctx.fill();ctx.restore();
+    });
+
+    // Red embers drift around the king, never covering the silhouette.
+    ctx.save();
+    for(let i=0;i<9;i++){
+      const drift=mod(time*22+i*43,155);
+      const ex=x-92+mod(i*71+time*13,184);
+      const ey=ground-30-drift;
+      ctx.globalAlpha=(1-drift/155)*(danger ? .8 : .38);
+      ctx.fillStyle=i%3===0?'#ff5361':'#9f1a31';
+      ctx.shadowColor='#ff243f';ctx.shadowBlur=9;
+      ctx.beginPath();ctx.ellipse(ex,ey,1.3+(i%3)*.45,2.5+(i%2),.25,0,TAU);ctx.fill();
+    }
+    ctx.restore();
+  }
+
   function drawWolf(x,ground,time,danger) {
     const gait=time*11.2;
     withSilhouette(danger?'rgba(255,45,65,.55)':'rgba(151,190,220,.22)',()=>{
@@ -385,7 +537,8 @@
     });
   }
   function drawMonster(type,x,ground,time,danger) {
-    if(type==='wolf') drawWolf(x,ground,time,danger);
+    if(type==='demon') drawDemonKing(x,ground,time,danger);
+    else if(type==='wolf') drawWolf(x,ground,time,danger);
     else if(type==='golem') drawGolem(x,ground,time,danger);
     else if(type==='dragon') drawDragon(x,ground,time,danger);
     else if(type==='shadow') drawShadow(x,ground,time,danger);
@@ -408,6 +561,25 @@
     return match?Number(match[0]):fallback;
   }
   function isVisible(id){const el=document.getElementById(id);return !!el&&!el.hidden;}
+
+  function drawThreatAtmosphere(gap,time) {
+    if(gap>=20)return;
+    const strength=clamp((20-gap)/20,0,1);
+    const pulse=.72+.28*Math.sin(time*5.2);
+    const edge=ctx.createRadialGradient(W/2,H/2,120,W/2,H/2,620);
+    edge.addColorStop(.42,'rgba(70,0,10,0)');
+    edge.addColorStop(1,'rgba(112,0,18,'+(strength*.34*pulse)+')');
+    ctx.fillStyle=edge;ctx.fillRect(0,0,W,H);
+    if(gap<9){
+      ctx.save();ctx.globalAlpha=strength*.26*pulse;ctx.strokeStyle='#a9152c';ctx.lineWidth=2;
+      for(let i=0;i<4;i++){
+        const px=35+i*247+Math.sin(time*2+i)*10;
+        ctx.beginPath();ctx.moveTo(px,0);ctx.bezierCurveTo(px+22,92,px-29,148,px+8,224);ctx.stroke();
+      }
+      ctx.restore();
+    }
+  }
+
   function render(timestamp) {
     const dt=lastFrame?Math.min(.05,Math.max(0,(timestamp-lastFrame)/1000)):0;
     lastFrame=timestamp;
@@ -441,6 +613,7 @@
     ctx.setTransform(1,0,0,1,0,0);
     ctx.clearRect(0,0,W,H);
     drawBackground();
+    drawThreatAtmosphere(gap,animationTime);
     const monsterX=PLAYER_X-clamp(gap,0,40)/40*(PLAYER_X-42);
     drawMonster(monsterType,monsterX,GROUND-4,animationTime,gap<=15);
     const fallProgress=stumbling?clamp(stumbleTime/.5,0,1):0;
