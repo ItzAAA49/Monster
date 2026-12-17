@@ -34,6 +34,7 @@
   const monsterType = MONSTER_BY_LEVEL[stageNumber-1];
   const VISUAL_SETTINGS = { glowEffects:true, ambientEffects:true, screenShake:true };
   try { Object.assign(VISUAL_SETTINGS,JSON.parse(localStorage.getItem('monsterTypingSettings_v1')||'{}')); } catch (_) {}
+  window.MonsterCharacterArt?.setGlow(VISUAL_SETTINGS.glowEffects);
 
   let animationTime = 0;
   let worldDistance = 0;
@@ -290,80 +291,10 @@
     return out;
   }
   function drawHuman(x,ground,phase,motion,fallProgress=0,boost=false,recoveryProgress=0){
-    const active=clamp(motion,0,1);
-    const pose=sampleRunFrame(phase);
-    const lerp=(a,b,t)=>a+(b-a)*t;
-    const fx=lerp(15,pose.fx,active),fy=lerp(0,pose.fy,active);
-    const fkx=lerp(17,pose.fkx,active),fky=lerp(-31,pose.fky,active);
-    const bx=lerp(-14,pose.bx,active),by=lerp(0,pose.by,active);
-    const bkx=lerp(-12,pose.bkx,active),bky=lerp(-30,pose.bky,active);
-    const arm=pose.arm*active,elbow=pose.elbow*active;
-    const bob=active*(Math.abs(Math.sin(phase/8*TAU*2))*3.2)+(boost?active*2:0);
-    const fall=smooth(0,.52,fallProgress);
-    withSilhouette('rgba(174,211,235,.42)',()=>{
-      ctx.strokeStyle='rgba(178,214,236,.52)';ctx.lineWidth=1.25;
-      ctx.translate(x,ground+bob+fall*7);
-      const downPose=fallProgress>0?fallProgress:(recoveryProgress>0?1-smooth(0,1,recoveryProgress):0);
-      if(downPose>.025){
-        ctx.save();ctx.translate(-downPose*12,downPose*10);ctx.rotate(downPose*.95);
-        // Compact trip pose: head stays attached to the shoulders as the torso pitches down.
-        taperedBezier(-17,-57,-33,-47,-42,-29,-49,-14,18,12);
-        taperedBezier(13,-51,30,-38,40,-25,49,-17,13,8);
-        ctx.beginPath();ctx.moveTo(-17,-70);
-        ctx.bezierCurveTo(-14,-86,1,-94,16,-88);
-        ctx.bezierCurveTo(25,-83,25,-70,17,-60);
-        ctx.bezierCurveTo(7,-53,-9,-57,-17,-70);ctx.closePath();fillPath();
-        taperedBezier(-8,-79,-1,-88,8,-91,16,-97,10,8);
-        ctx.beginPath();ctx.moveTo(9,-108);
-        ctx.bezierCurveTo(20,-113,28,-105,25,-94);
-        ctx.bezierCurveTo(22,-84,12,-82,5,-89);
-        ctx.bezierCurveTo(1,-96,3,-104,9,-108);ctx.closePath();fillPath();
-        taperedBezier(8,-67,22,-77,32,-81,38,-94,9,6);
-        taperedBezier(-17,-66,-29,-63,-39,-53,-51,-47,9,6);
-        ctx.restore();
-      } else {
-        // The rear arm and rear leg are drawn first; both retain a separate rim edge.
-        taperedBezier(-4,-77,-12,-63,bkx-5,bky-8,bx,by,17,12);
-        drawFoot(bx,by,1,.82);
-        taperedBezier(1,-91,-10+arm*.35,-78,-18+arm,-62,-21+arm*1.2,-49,9,6);
-        taperedBezier(-21+arm*1.2,-49,-23+arm*1.25,-43,-24+arm*1.3,-39,-24+arm*1.3,-36,6,4);
-
-        // Torso, pelvis, neck and skull form one continuous human profile.
-        ctx.beginPath();ctx.moveTo(-13,-49);
-        ctx.bezierCurveTo(-22,-59,-19,-75,-13,-88);
-        ctx.bezierCurveTo(-9,-102,7,-111,20,-102);
-        ctx.bezierCurveTo(30,-94,27,-81,20,-69);
-        ctx.bezierCurveTo(16,-61,22,-52,24,-45);
-        ctx.bezierCurveTo(11,-36,-5,-37,-16,-43);
-        ctx.closePath();fillPath();
-        // Chest-to-head neck is integrated, not a floating circle on a thin line.
-        ctx.beginPath();ctx.moveTo(9,-102);
-        ctx.bezierCurveTo(9,-111,12,-118,17,-123);
-        ctx.lineTo(25,-120);ctx.bezierCurveTo(24,-111,27,-104,29,-99);
-        ctx.closePath();fillPath();
-        ctx.beginPath();ctx.moveTo(13,-135);
-        ctx.bezierCurveTo(17,-146,31,-148,40,-139);
-        ctx.bezierCurveTo(46,-133,44,-121,37,-116);
-        ctx.bezierCurveTo(30,-111,18,-116,13,-124);
-        ctx.bezierCurveTo(10,-128,11,-132,13,-135);ctx.closePath();fillPath();
-        // Nose and jaw point in the direction of travel.
-        ctx.beginPath();ctx.moveTo(40,-134);ctx.quadraticCurveTo(47,-130,49,-125);
-        ctx.quadraticCurveTo(42,-123,37,-125);ctx.closePath();fillPath();
-
-        // Near arm swings opposite the near leg and remains visible over the torso.
-        taperedBezier(13,-91,24+arm*.35,-80,28+arm,-64,31+arm*1.25,-50,11,8);
-        taperedBezier(31+arm*1.25,-50,34+arm*1.2,-45,37+arm*1.1,-40,38+arm,-36,7,4.5);
-        ctx.beginPath();ctx.ellipse(39+arm,-35,4.2,5.4,.2,0,TAU);ctx.closePath();fillPath();
-
-        taperedBezier(-1,-48,2,-43,fkx-6,fky-8,fkx,fky,18,13);
-        taperedBezier(fkx,fky,fkx+9,-20,fx-5,fy-8,fx,fy,13,8);
-        drawFoot(fx,fy,1,.88);
-        // Subtle shoulder/back rim light separates overlapping limbs without adding clothing.
-        ctx.strokeStyle='rgba(171,213,239,.28)';ctx.lineWidth=2;
-        ctx.beginPath();ctx.moveTo(-11,-86);ctx.bezierCurveTo(-2,-105,14,-113,26,-105);ctx.stroke();
-      }
-    });
+    const art=window.MonsterCharacterArt;
+    if(art) art.drawRunner(ctx,x,ground,phase,motion,fallProgress,boost,recoveryProgress,1.02);
   }
+
   function drawRunnerDust(x,ground,phase,motion){
     if(motion<.25)return;
     const t=mod(phase,8),nearGround=(t<1.1||t>4.9&&t<6.2);
@@ -401,289 +332,14 @@
   }
 
   // A towering demon king replaces the soft opening slime.
-  function drawDemonKing(x,ground,time,danger,scale=1,roaring=false,glowLevel=0.35){
-    const cycle=mod(time,1.34)/1.34;
-    const crouch=cycle<.14?1-smooth(0,.14,cycle):0;
-    const leap=cycle>=.14&&cycle<.34?Math.sin((cycle-.14)/.20*Math.PI):0;
-    const swipe=cycle>=.34&&cycle<.49?Math.sin((cycle-.34)/.15*Math.PI):0;
-    const landing=cycle>=.49&&cycle<.62?Math.sin((cycle-.49)/.13*Math.PI):0;
-    const stride=time*8.8;
-    const wingBeat=Math.sin(time*5.4+leap*.8);
-    const mantleLag=Math.sin(time*5.4-0.8)*.07;
-    const tailLag=Math.sin(time*6.2-1.3)*13;
-    const bob=Math.sin(stride)*3.6 + leap*31 - crouch*8 - landing*5 + (roaring?-5:0);
-    const lean=.12+leap*.11+swipe*.08-landing*.03;
-    ctx.save();
-    const aura=ctx.createRadialGradient(x+40*scale,ground-155*scale,4,x+40*scale,ground-155*scale,205*scale);
-    aura.addColorStop(0,'rgba(140,8,27,'+(VISUAL_SETTINGS.glowEffects?.10+glowLevel*.17:0)+')');
-    aura.addColorStop(.5,'rgba(70,3,16,'+(VISUAL_SETTINGS.glowEffects?.06+glowLevel*.10:0)+')');
-    aura.addColorStop(1,'rgba(0,0,0,0)');
-    ctx.fillStyle=aura;ctx.fillRect(x-210*scale,ground-350*scale,480*scale,380*scale);
-    ctx.restore();
-
-    withSilhouette(danger?'rgba(255,20,43,.92)':'rgba(143,25,48,.58)',()=>{
-      ctx.strokeStyle=danger?'rgba(255,55,77,.88)':'rgba(144,34,54,.66)';
-      ctx.lineWidth=1.3;
-      ctx.translate(x,ground-bob);
-      ctx.scale(scale,scale);
-      ctx.rotate(lean);
-
-      // Far wing: a partly opened, tattered membrane trails behind the shoulder.
-      ctx.save();ctx.translate(-23,-161);ctx.rotate(-.16+wingBeat*.22+leap*.28);
-      ctx.beginPath();ctx.moveTo(5,4);
-      ctx.bezierCurveTo(-30,-33,-68,-86,-126,-136);
-      ctx.bezierCurveTo(-111,-100,-98,-78,-83,-61);
-      ctx.bezierCurveTo(-117,-88,-143,-91,-167,-84);
-      ctx.bezierCurveTo(-136,-67,-117,-42,-96,-22);
-      ctx.bezierCurveTo(-129,-40,-156,-34,-183,-13);
-      ctx.bezierCurveTo(-141,-4,-114,11,-85,20);
-      ctx.bezierCurveTo(-122,19,-145,37,-159,61);
-      ctx.bezierCurveTo(-109,57,-69,40,-25,21);
-      ctx.closePath();fillPath();
-      ctx.strokeStyle='rgba(190,45,67,.48)';ctx.lineWidth=1;
-      ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(-84,-83,-126,-136);
-      ctx.moveTo(0,0);ctx.quadraticCurveTo(-108,-35,-183,-13);
-      ctx.moveTo(0,0);ctx.quadraticCurveTo(-95,13,-159,61);ctx.stroke();
-      ctx.restore();
-
-      // Torn mantle streams backward from the neck and shoulder, with delayed motion.
-      ctx.save();ctx.translate(-16,-145);ctx.rotate(mantleLag);
-      ctx.beginPath();ctx.moveTo(8,-3);
-      ctx.bezierCurveTo(-39,-20,-75,-44,-126,-75);
-      ctx.bezierCurveTo(-112,-45,-125,-15,-151,11);
-      ctx.bezierCurveTo(-123,2,-106,15,-117,37);
-      ctx.bezierCurveTo(-91,27,-74,43,-81,63);
-      ctx.bezierCurveTo(-51,50,-29,37,-9,22);
-      ctx.closePath();fillPath();
-      ctx.beginPath();ctx.moveTo(-14,5);
-      ctx.bezierCurveTo(-54,16,-79,44,-106,67);
-      ctx.bezierCurveTo(-72,62,-56,78,-54,95);
-      ctx.bezierCurveTo(-28,72,-7,53,9,30);ctx.closePath();fillPath();
-      ctx.restore();
-
-      // Long, flexible tail with a sharp arrowhead tip.
-      ctx.save();ctx.rotate(mantleLag*.4);
-      ctx.beginPath();ctx.moveTo(-23,-71);
-      ctx.bezierCurveTo(-79,-61,-106,-20,-137,-32);
-      ctx.bezierCurveTo(-157,-42,-150,-70,-130,-87);
-      ctx.bezierCurveTo(-140,-62,-129,-48,-116,-54);
-      ctx.bezierCurveTo(-86,-70,-90,-100,-56,-109);
-      ctx.bezierCurveTo(-28,-116,-17,-94,-23,-71);ctx.closePath();fillPath();
-      ctx.beginPath();ctx.moveTo(-130,-83+tailLag*.18);
-      ctx.bezierCurveTo(-153,-110,-151,-130,-137,-151);
-      ctx.bezierCurveTo(-139,-122,-123,-114,-111,-131);
-      ctx.bezierCurveTo(-110,-107,-118,-91,-130,-83);ctx.closePath();fillPath();
-      ctx.restore();
-
-      // Rear digitigrade leg bends backward; the hock and long heel read clearly in profile.
-      const backSwing=Math.sin(stride+Math.PI)*27;
-      const backLift=Math.max(0,Math.cos(stride+Math.PI))*15;
-      taperedBezier(-16,-96,-35,-76,-42+backSwing*.35,-53,-51+backSwing,-24-backLift,34,19);
-      taperedBezier(-51+backSwing,-24-backLift,-48+backSwing*.7,-14,-36+backSwing*.65,-5,-17+backSwing*.6,-2,19,11);
-      drawFoot(-17+backSwing*.6,-2,1,1.0);
-
-      // Main torso: a hunched, muscular side profile, not a front-facing symmetrical cutout.
-      ctx.beginPath();ctx.moveTo(-27,-151);
-      ctx.bezierCurveTo(-58,-152,-65,-132,-53,-112);
-      ctx.bezierCurveTo(-47,-94,-27,-81,-7,-76);
-      ctx.bezierCurveTo(14,-71,39,-83,48,-103);
-      ctx.bezierCurveTo(59,-123,45,-150,22,-164);
-      ctx.bezierCurveTo(2,-176,-14,-167,-27,-151);ctx.closePath();fillPath();
-      // Raised back ridge and mane streamers.
-      ctx.beginPath();ctx.moveTo(-40,-151);
-      ctx.bezierCurveTo(-57,-176,-78,-194,-103,-198);
-      ctx.bezierCurveTo(-83,-178,-74,-159,-58,-143);
-      ctx.bezierCurveTo(-85,-155,-102,-151,-120,-137);
-      ctx.bezierCurveTo(-91,-132,-66,-122,-46,-126);ctx.closePath();fillPath();
-      for(let i=0;i<4;i++){
-        const yy=-163+i*14;
-        ctx.beginPath();ctx.moveTo(-37,yy);
-        ctx.bezierCurveTo(-61,yy-7,-73,yy+4,-88,yy+19);
-        ctx.bezierCurveTo(-62,yy+16,-46,yy+12,-29,yy+5);ctx.closePath();fillPath();
-      }
-
-      // Partially unfolded near wing: bone-like spars and a torn outer edge.
-      ctx.save();ctx.translate(-11,-159);ctx.rotate(-.05+wingBeat*.34+leap*.35);
-      ctx.beginPath();ctx.moveTo(0,0);
-      ctx.bezierCurveTo(5,-39,25,-80,73,-120);
-      ctx.bezierCurveTo(63,-91,57,-71,48,-53);
-      ctx.bezierCurveTo(78,-79,106,-82,126,-73);
-      ctx.bezierCurveTo(99,-55,84,-36,68,-19);
-      ctx.bezierCurveTo(104,-35,127,-24,139,-4);
-      ctx.bezierCurveTo(91,-5,63,8,34,25);
-      ctx.bezierCurveTo(20,21,8,12,0,0);ctx.closePath();fillPath();
-      ctx.strokeStyle='rgba(194,48,69,.45)';ctx.lineWidth=1.15;
-      ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(37,-66,73,-120);
-      ctx.moveTo(0,0);ctx.quadraticCurveTo(68,-45,126,-73);
-      ctx.moveTo(0,0);ctx.quadraticCurveTo(65,-15,139,-4);ctx.stroke();
-      ctx.restore();
-
-      // Chest and shoulder rise toward the head, reinforcing the forward hunch.
-      ctx.beginPath();ctx.moveTo(4,-158);
-      ctx.bezierCurveTo(16,-181,42,-184,58,-165);
-      ctx.bezierCurveTo(73,-151,73,-126,56,-112);
-      ctx.bezierCurveTo(41,-104,23,-116,10,-130);
-      ctx.closePath();fillPath();
-
-      // Far arm hangs lower; the near arm thrusts forward and opens its hooked claws.
-      const reach=swipe*34+(roaring?24:0);
-      taperedBezier(24,-157,40,-146,44,-126,57,-111,21,14);
-      taperedBezier(57,-111,67,-101,70,-92,76,-83,15,9);
-      drawClaw(76,-83,0.72);
-      taperedBezier(42,-166,58,-156,73+reach*.35,-145,90+reach,-150,24,15);
-      taperedBezier(90+reach,-150,106+reach,-151,115+reach,-141,124+reach,-134,16,9);
-      drawClaw(124+reach,-134,1.0+swipe*.2);
-
-      // Reverse-jointed front leg drives forward while the rear leg recovers.
-      const frontSwing=Math.sin(stride)*29;
-      const frontLift=Math.max(0,Math.cos(stride))*17;
-      taperedBezier(9,-91,26,-75,34+frontSwing*.38,-50,48+frontSwing,-26-frontLift,37,22);
-      taperedBezier(48+frontSwing,-26-frontLift,52+frontSwing*.55,-15,45+frontSwing*.45,-5,66+frontSwing*.42,-2,22,13);
-      drawFoot(66+frontSwing*.42,-2,1,1.05);
-
-      // Neck flows directly into the skull and muzzle; only one eye dominates the profile.
-      taperedBezier(35,-169,48,-190,64,-196,75,-205,27,18);
-      ctx.beginPath();ctx.moveTo(55,-199);
-      ctx.bezierCurveTo(57,-224,77,-245,101,-245);
-      ctx.bezierCurveTo(121,-244,134,-228,131,-208);
-      ctx.bezierCurveTo(129,-192,140,-181,151,-174);
-      ctx.bezierCurveTo(136,-164,112,-164,97,-176);
-      ctx.bezierCurveTo(79,-176,64,-182,55,-199);ctx.closePath();fillPath();
-      // Snout and lower jaw project toward the right; no mirrored frontal face.
-      ctx.beginPath();ctx.moveTo(112,-210);
-      ctx.bezierCurveTo(132,-220,158,-215,171,-204);
-      ctx.bezierCurveTo(160,-194,142,-190,123,-194);
-      ctx.bezierCurveTo(117,-198,112,-203,112,-210);ctx.closePath();fillPath();
-      ctx.beginPath();ctx.moveTo(124,-187);
-      ctx.bezierCurveTo(141,-188,158,-183,164,-175);
-      ctx.bezierCurveTo(144,-169,126,-174,113,-181);ctx.closePath();fillPath();
-
-      // Swept-back crown horns and a mane of sharply curved spines.
-      ctx.beginPath();ctx.moveTo(70,-233);
-      ctx.bezierCurveTo(51,-250,32,-271,35,-302);
-      ctx.bezierCurveTo(53,-282,68,-273,78,-251);
-      ctx.bezierCurveTo(73,-280,83,-310,103,-325);
-      ctx.bezierCurveTo(98,-291,109,-266,117,-244);ctx.closePath();fillPath();
-      ctx.beginPath();ctx.moveTo(94,-239);
-      ctx.bezierCurveTo(111,-268,136,-282,160,-278);
-      ctx.bezierCurveTo(137,-258,133,-238,117,-222);
-      ctx.bezierCurveTo(141,-238,159,-239,181,-229);
-      ctx.bezierCurveTo(155,-211,133,-207,112,-208);ctx.closePath();fillPath();
-      for(let i=0;i<5;i++){
-        const sx=62+i*13,sy=-239-i*2;
-        ctx.beginPath();ctx.moveTo(sx,sy);
-        ctx.bezierCurveTo(sx-7,sy-23-i*2,sx-2,sy-37-i*2,sx+12,sy-48-i*2);
-        ctx.bezierCurveTo(sx+6,sy-24,sx+11,sy-12,sx+18,sy-4);ctx.closePath();fillPath();
-      }
-      drawEyes([[119,-218,6.5,3.8,.04]],glowLevel);
-      // Teeth are only a restrained silhouette edge, never graphic.
-      ctx.strokeStyle='rgba(246,220,220,.38)';ctx.lineWidth=1.1;
-      ctx.beginPath();ctx.moveTo(137,-183);ctx.lineTo(141,-177);ctx.lineTo(145,-183);ctx.stroke();
-      if(roaring){
-        ctx.save();ctx.shadowColor='#ff203e';ctx.shadowBlur=20;ctx.fillStyle='rgba(255,44,65,.7)';
-        ctx.beginPath();ctx.ellipse(153,-187,12,6,.06,0,TAU);ctx.fill();ctx.restore();
-      }
-    });
-
-    // Landing shock and dust particles make contact with the ground readable.
-    if(landing>.05){
-      ctx.save();ctx.globalAlpha=landing*.45;ctx.strokeStyle='rgba(171,188,197,.5)';ctx.lineWidth=1.7;
-      ctx.beginPath();ctx.moveTo(x-74*scale,ground-1);ctx.lineTo(x-105*scale,ground+7);
-      ctx.moveTo(x+15*scale,ground);ctx.lineTo(x+55*scale,ground+6);
-      ctx.moveTo(x+55*scale,ground+4);ctx.lineTo(x+72*scale,ground+13);ctx.stroke();
-      for(let i=0;i<6;i++){
-        const dx=(i-2.5)*15*scale,dy=(i%3)*4;
-        ctx.fillStyle='rgba(171,188,197,.45)';ctx.beginPath();ctx.arc(x+dx,ground-8-dy,2+i%2,0,TAU);ctx.fill();
-      }
-      ctx.restore();
-    }
-    // A few ember particles trail from the torn mantle.
-    if(VISUAL_SETTINGS.ambientEffects){
-    ctx.save();
-    for(let i=0;i<7;i++){
-      const drift=mod(time*25+i*37,140);
-      ctx.globalAlpha=(1-drift/140)*(.15+glowLevel*.3);
-      ctx.fillStyle=i%2?'#ff5267':'#a3263c';ctx.shadowColor='#ff304d';ctx.shadowBlur=8;
-      ctx.beginPath();ctx.ellipse(x-60*scale+mod(i*51+time*17,150)*scale,ground-30*scale-drift*scale,1.4,2.6,.2,0,TAU);ctx.fill();
-    }
-    ctx.restore();
-    }
-  }
-  function drawClaw(x,y,scale=1){
-    ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
-    ctx.beginPath();ctx.moveTo(-7,-6);
-    ctx.bezierCurveTo(1,-17,15,-13,17,-3);
-    ctx.bezierCurveTo(19,7,8,12,0,5);ctx.closePath();fillPath();
-    for(let i=0;i<4;i++){
-      const sx=7+i*2.2,sy=2+Math.abs(i-1.5)*2;
-      taperedBezier(sx,sy,sx+8,sy+3,sx+13,sy+12,sx+18,sy+15,7,1.8);
-    }
-    ctx.restore();
+  function drawDemonKing(x,ground,time,danger,scale=1,roaring=false,glowLevel=.35){
+    const art=window.MonsterCharacterArt;
+    if(art) art.drawDemon(ctx,x,ground,time,danger,scale,glowLevel);
   }
 
   function drawDemonRoar(x,ground,time,scale=1,glowLevel=1){
-    // Front-facing roar is reserved exclusively for the caught/capture state.
-    const flare=.85+.15*Math.sin(time*12);
-    ctx.save();
-    const aura=ctx.createRadialGradient(x,ground-170*scale,4,x,ground-170*scale,250*scale);
-    aura.addColorStop(0,'rgba(176,4,31,.32)');aura.addColorStop(.55,'rgba(84,0,18,.18)');aura.addColorStop(1,'rgba(0,0,0,0)');
-    ctx.fillStyle=aura;ctx.fillRect(x-260*scale,ground-380*scale,520*scale,400*scale);ctx.restore();
-    withSilhouette('rgba(255,20,45,.98)',()=>{
-      ctx.strokeStyle='rgba(255,55,75,.9)';ctx.lineWidth=1.5;
-      ctx.translate(x,ground);ctx.scale(scale,scale);
-      // Both wings open only for the roar, forming a broad crown-like outline.
-      for(const side of [-1,1]){
-        ctx.save();ctx.scale(side,1);ctx.rotate(-.04+Math.sin(time*8)*.025);
-        ctx.beginPath();ctx.moveTo(16,-154);
-        ctx.bezierCurveTo(54,-189,86,-239,144,-277);
-        ctx.bezierCurveTo(133,-241,120,-214,101,-191);
-        ctx.bezierCurveTo(150,-222,190,-210,215,-184);
-        ctx.bezierCurveTo(169,-177,139,-155,116,-128);
-        ctx.bezierCurveTo(163,-144,190,-122,198,-94);
-        ctx.bezierCurveTo(135,-102,82,-107,28,-92);
-        ctx.closePath();fillPath();
-        ctx.strokeStyle='rgba(201,39,62,.55)';ctx.lineWidth=1.2;
-        ctx.beginPath();ctx.moveTo(16,-154);ctx.quadraticCurveTo(88,-210,144,-277);
-        ctx.moveTo(16,-154);ctx.quadraticCurveTo(111,-185,215,-184);
-        ctx.moveTo(16,-154);ctx.quadraticCurveTo(105,-128,198,-94);ctx.stroke();
-        ctx.restore();
-      }
-      // Mantle, chest, abdomen and planted legs.
-      ctx.beginPath();ctx.moveTo(-35,-134);
-      ctx.bezierCurveTo(-72,-118,-70,-88,-48,-72);
-      ctx.bezierCurveTo(-29,-56,29,-56,48,-72);
-      ctx.bezierCurveTo(70,-88,72,-118,35,-134);
-      ctx.bezierCurveTo(19,-148,-19,-148,-35,-134);ctx.closePath();fillPath();
-      taperedBezier(-19,-75,-38,-50,-42,-22,-53,-3,30,20);
-      taperedBezier(19,-75,38,-50,42,-22,53,-3,30,20);
-      drawFoot(-53,-2,1,1.2);drawFoot(53,-2,1,1.2);
-      // Raised shoulders and forearms frame the roaring head.
-      for(const side of [-1,1]){
-        taperedBezier(side*38,-142,side*62,-161,side*83,-178,side*103,-190,28,16);
-        taperedBezier(side*103,-190,side*119,-193,side*133,-180,side*145,-169,16,9);
-        drawClaw(side*145,-169,1.15);
-      }
-      // Front-facing skull and broad jaw; only this state has paired glowing eyes.
-      ctx.beginPath();ctx.moveTo(-49,-211);
-      ctx.bezierCurveTo(-52,-248,-28,-273,0,-275);
-      ctx.bezierCurveTo(28,-273,52,-248,49,-211);
-      ctx.bezierCurveTo(45,-185,25,-169,0,-167);
-      ctx.bezierCurveTo(-25,-169,-45,-185,-49,-211);ctx.closePath();fillPath();
-      ctx.beginPath();ctx.moveTo(-29,-188);
-      ctx.bezierCurveTo(-17,-174,17,-174,29,-188);
-      ctx.bezierCurveTo(24,-165,13,-154,0,-154);
-      ctx.bezierCurveTo(-13,-154,-24,-165,-29,-188);ctx.closePath();fillPath();
-      // Crown horns spread outward and curve upward.
-      ctx.beginPath();ctx.moveTo(-30,-248);
-      ctx.bezierCurveTo(-66,-258,-86,-287,-75,-318);
-      ctx.bezierCurveTo(-54,-293,-36,-282,-20,-262);ctx.closePath();fillPath();
-      ctx.beginPath();ctx.moveTo(30,-248);
-      ctx.bezierCurveTo(66,-258,86,-287,75,-318);
-      ctx.bezierCurveTo(54,-293,36,-282,20,-262);ctx.closePath();fillPath();
-      drawEyes([[-19,-223,7,4,0],[19,-223,7,4,0]],glowLevel*flare);
-      ctx.save();ctx.shadowColor='#ff1e3d';ctx.shadowBlur=24;ctx.fillStyle='rgba(255,35,58,.8)';
-      ctx.beginPath();ctx.ellipse(0,-184,12,7,0,0,TAU);ctx.fill();ctx.restore();
-    });
+    const art=window.MonsterCharacterArt;
+    if(art) art.drawDemonRoar(ctx,x,ground,time,scale,glowLevel);
   }
 
   function drawWolf(x,ground,time,danger) {
@@ -894,8 +550,8 @@
     const displayGap=caught?0:gap;
     const proximity=clamp((24-displayGap)/22,0,1);
     const reveal=smooth(0,1,proximity);
-    const demonScale=.22+.92*reveal;
-    const demonX=82+reveal*360;
+    const demonScale=.20+.80*reveal;
+    const demonX=82+reveal*350;
     const glowLevel=VISUAL_SETTINGS.glowEffects?clamp(.12+proximity*.88+(caught?.3:0),0,1):0.04;
     const motion=stumbling?0:smooth(.08,.95,runnerVelocity);
     const boost=combo>=20&&running&&!stumbling;
