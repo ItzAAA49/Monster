@@ -112,3 +112,16 @@
   .credits-list div { padding:6px 2px; }
   .menu-footer { margin-top:9px; }
 }
+
+/* Level records table. */
+.records-level-heading { margin:24px 0 9px; color:#dceafa; font-size:15px; }
+.level-records { overflow:hidden; border:1px solid rgba(167,197,225,.14); border-radius:9px; background:rgba(6,13,24,.55); }
+.level-record-row { display:grid; grid-template-columns:54px minmax(0,1.4fr) minmax(92px,1fr) 54px; gap:8px; align-items:center; padding:8px 10px; border-bottom:1px solid rgba(167,197,225,.10); color:#d9e6f3; font-size:10px; }
+.level-record-row:last-child { border-bottom:0; }
+.level-record-header { color:#80bdd2; background:rgba(65,112,145,.12); font-size:9px; font-weight:900; letter-spacing:.08em; }
+.level-record-row span:first-child { color:#ff7184; font:900 11px ui-monospace,monospace; }
+.level-record-row span:nth-child(3),.level-record-row span:last-child { text-align:right; font-variant-numeric:tabular-nums; }
+@media(max-width:520px) {
+  .level-record-row { grid-template-columns:36px minmax(0,1fr) 80px 36px; gap:5px; padding:7px 6px; font-size:8px; }
+  .level-record-header { font-size:7px; }
+}
