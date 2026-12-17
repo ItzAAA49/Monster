@@ -46,8 +46,8 @@ function drawRunner(ctx,x,ground,phase=0,motion=1,fall=0,boost=false,recover=0,s
  const rear=pose(t+Math.PI,0),front=pose(t,1);drawRunnerLeg(ctx,rear.hip,rear.knee,rear.ankle,false,rear.angle);
  const rs=Math.sin(t+Math.PI)*18;drawRunnerArm(ctx,{x:-8,y:-101},{x:-20+rs*.62,y:-80},{x:-30+rs,y:-63},false);
  ctx.beginPath();ctx.moveTo(-16,-63);ctx.bezierCurveTo(-27,-73,-24,-89,-19,-101);ctx.bezierCurveTo(-16,-115,-5,-122,9,-120);
- ctx.bezierCurveTo(24,-108,32,-97,30,-84);ctx.bezierCurveTo(28,-72,22,-61,25,-53);ctx.bezierCurveTo(17,-44,2,-42,-9,-47);
- ctx.bezierCurveTo(-12,-48,-15,-50,-16,-53);ctx.closePath();ctx.fillStyle=INK;ctx.fill();ctx.strokeStyle='rgba(171,214,239,.5)';ctx.lineWidth=1.35;ctx.stroke();
+ ctx.bezierCurveTo(24,-118,32,-107,30,-94);ctx.bezierCurveTo(28,-82,22,-71,25,-63);ctx.bezierCurveTo(17,-54,2,-52,-9,-57);
+ ctx.bezierCurveTo(-12,-58,-15,-60,-16,-63);ctx.closePath();ctx.fillStyle=INK;ctx.fill();ctx.strokeStyle='rgba(171,214,239,.5)';ctx.lineWidth=1.35;ctx.stroke();
  contour(ctx,[[-17,-101],[-7,-113,6,-116],[20,-109]],'rgba(184,220,242,.32)',1.2);contour(ctx,[[-12,-80],[-1,-72,11,-74],[21,-83]],'rgba(160,197,223,.22)',1);
  limb(ctx,{x:8,y:-111},{x:25,y:-129},15,10,'rgba(171,214,239,.38)',-2);
  ctx.save();ctx.translate(32,-138);ctx.scale(.72,.72);ctx.translate(-32,138);
