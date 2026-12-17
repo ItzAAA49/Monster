@@ -416,7 +416,7 @@
     comboStat.classList.toggle('combo-30', combo >= 30);
     el.dangerVignette.classList.toggle('level-8', gap <= 8 && gap > 4 && state === 'playing');
     el.dangerVignette.classList.toggle('level-4', gap <= 4 && state === 'playing');
-    el.dangerVignette.style.opacity = gap <= 8 && state === 'playing' ? '1' : '0';
+    el.dangerVignette.style.opacity = gameSettings.glowEffects && gap <= 8 && state === 'playing' ? '1' : '0';
   }
 
   function update(dt) {
