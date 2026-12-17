@@ -3,57 +3,61 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#060b13">
-  <meta name="description" content="暗い森を走り抜ける2D横スクロール・ローマ字タイピングゲーム Monster">
-  <title>Monster — タイピング・エスケープ</title>
+  <meta name="theme-color" content="#050b19">
+  <meta name="description" content="月夜の森を走り抜け、追跡する魔王から逃げ切る2Dローマ字タイピングゲーム Monster">
+  <title>Monster — Demon King Typing Escape</title>
   <link rel="stylesheet" href="assets/css/game.css">
 </head>
 <body>
   <main class="app" id="app">
-    <header class="top-hud" id="topHud" hidden>
-      <section class="meter-block goal-block" aria-label="ゴールまでの進み具合">
-        <div class="meter-heading"><span>ゴールまで</span><strong id="goalLabel">0.0 / 120m</strong></div>
-        <div class="meter"><div class="meter-fill goal-fill" id="goalFill"></div></div>
-      </section>
-      <section class="meter-block gap-block" aria-label="モンスターとの距離">
-        <div class="meter-heading"><span>モンスターとの距離</span><strong id="gapLabel">25.0m</strong></div>
-        <div class="meter"><div class="meter-fill gap-fill safe" id="gapFill"></div></div>
-      </section>
-      <button class="pause-button" id="pauseButton" type="button" aria-label="一時停止" title="Escで一時停止">Ⅱ</button>
-    </header>
-
-    <section class="prompt-panel" id="promptPanel" hidden aria-live="polite">
-      <div class="prompt-kicker">TYPE TO ESCAPE</div>
-      <div class="prompt-japanese" id="promptJapanese">さくら</div>
-      <div class="prompt-romaji" id="promptRomaji" aria-label="ローマ字ガイド"></div>
-      <div class="prompt-note" id="promptNote">半角英数で入力してください</div>
-    </section>
-
     <section class="game-frame" id="gameFrame">
-      <canvas id="gameCanvas" width="960" height="540" aria-label="夜の森で魔王から逃げる横スクロールゲーム"></canvas>
+      <canvas id="gameCanvas" width="960" height="540" aria-label="月夜の森で魔王から逃げる横スクロールタイピングゲーム"></canvas>
+
+      <header class="top-hud" id="topHud" hidden>
+        <section class="meter-block goal-block" aria-label="ゴールまでの進み具合">
+          <div class="meter-heading"><span>ゴールまで</span><strong id="goalLabel">0.0 / 120m</strong></div>
+          <div class="meter"><div class="meter-fill goal-fill" id="goalFill"></div></div>
+        </section>
+        <section class="meter-block gap-block" aria-label="魔王との距離">
+          <div class="meter-heading"><span>魔王との距離</span><strong id="gapLabel">25.0m</strong></div>
+          <div class="meter"><div class="meter-fill gap-fill safe" id="gapFill"></div></div>
+        </section>
+        <button class="pause-button" id="pauseButton" type="button" aria-label="一時停止" title="Escで一時停止">Ⅱ</button>
+      </header>
+
+      <section class="prompt-panel" id="promptPanel" hidden aria-live="polite">
+        <div class="prompt-kicker">TYPE TO ESCAPE</div>
+        <div class="prompt-japanese" id="promptJapanese">さくら</div>
+        <div class="prompt-romaji" id="promptRomaji" aria-label="ローマ字ガイド"></div>
+        <div class="prompt-note" id="promptNote">半角英数で入力してください</div>
+      </section>
+
       <div class="screen title-screen" id="titleScreen">
         <div class="title-content">
           <div class="title-eyebrow">A TYPING ESCAPE GAME</div>
           <h1>Monster</h1>
-          <p class="title-subtitle">打って、走れ。捕まるな。</p>
+          <p class="title-subtitle">打って、走れ。魔王から逃げ切れ。</p>
           <button class="primary-button" id="startButton" type="button">逃走開始</button>
           <p class="title-help">正しく打つと前進 ／ ミスすると転倒</p>
           <div class="title-stage">STAGE 01　·　DEMON KING'S DOMAIN</div>
         </div>
       </div>
+
       <div class="screen countdown-screen" id="countdownScreen" hidden>
         <div class="countdown-number" id="countdownNumber">3</div>
         <div class="countdown-caption">逃げる準備を！</div>
       </div>
+
       <div class="screen pause-screen" id="pauseScreen" hidden>
         <div class="modal-card">
           <div class="modal-kicker">PAUSED</div>
           <h2>一時停止</h2>
-          <p>モンスターも時間も止まっています。</p>
+          <p>魔王も時間も止まっています。</p>
           <button class="primary-button" id="resumeButton" type="button">再開</button>
           <button class="text-button" id="pauseTitleButton" type="button">タイトルへ戻る</button>
         </div>
       </div>
+
       <div class="screen ime-screen" id="imeScreen" hidden>
         <div class="ime-message">
           <div class="ime-icon">あ</div>
@@ -62,10 +66,12 @@
           <span>切り替わると自動で再開します</span>
         </div>
       </div>
+
       <div class="screen caught-screen" id="caughtScreen" hidden>
         <div class="caught-eyes"><i></i><i></i></div>
-        <h2>捕まった…</h2>
+        <h2>魔王に追いつかれた…</h2>
       </div>
+
       <div class="screen result-screen" id="resultScreen" hidden>
         <div class="modal-card result-card">
           <div class="modal-kicker" id="resultKicker">STAGE RESULT</div>
@@ -84,17 +90,18 @@
           <button class="text-button" id="resultTitleButton" type="button">タイトルへ戻る</button>
         </div>
       </div>
+
       <div class="warning-toast" id="warningToast" role="status" aria-live="polite" hidden></div>
       <div class="danger-vignette" id="dangerVignette" aria-hidden="true"></div>
-    </section>
 
-    <footer class="bottom-hud" id="bottomHud" hidden>
-      <div class="stat"><span>正確率</span><strong id="accuracyValue">100.0%</strong></div>
-      <div class="stat speed-stat"><span>速度</span><strong id="speedValue">0.0 key/s</strong><small id="wpmValue">0 WPM</small></div>
-      <div class="stat combo-stat"><span>コンボ</span><strong id="comboValue">0</strong></div>
-      <div class="stat score-stat"><span>スコア</span><strong id="scoreValue">0</strong></div>
-    </footer>
-    <div class="keyboard-hint" id="keyboardHint" hidden>日本語入力をOFFにして、半角英数で入力してください</div>
+      <footer class="bottom-hud" id="bottomHud" hidden>
+        <div class="stat"><span>正確率</span><strong id="accuracyValue">100.0%</strong></div>
+        <div class="stat speed-stat"><span>速度</span><strong id="speedValue">0.0 key/s</strong><small id="wpmValue">0 WPM</small></div>
+        <div class="stat combo-stat"><span>コンボ</span><strong id="comboValue">0</strong></div>
+        <div class="stat score-stat"><span>スコア</span><strong id="scoreValue">0</strong></div>
+      </footer>
+      <div class="keyboard-hint" id="keyboardHint" hidden>日本語入力をOFFにして、半角英数で入力してください</div>
+    </section>
   </main>
   <script src="assets/js/game.js" defer></script>
   <script src="assets/js/visual-renderer.js" defer></script>
