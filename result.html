@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#050a12">
+  <title>リザルト — Monster</title>
+  <link rel="stylesheet" href="assets/css/pages.css">
+</head>
+<body>
+  <main class="subpage-wrap">
+    <nav class="site-nav"><a class="brand" href="index.html">MONSTER<span> / TYPING ESCAPE</span></a><a href="records.html">記録を見る</a></nav>
+    <section class="result-page-card">
+      <div class="eyebrow" id="resultEyebrow">STAGE 01 RESULT</div>
+      <h1 id="resultTitle">逃げ切った！</h1>
+      <div class="result-rank" id="resultRank">S</div>
+      <div class="result-values">
+        <div><span>タイム</span><strong id="resultTime">--:--.-</strong></div>
+        <div><span>正確率</span><strong id="resultAccuracy">--%</strong></div>
+        <div><span>最高コンボ</span><strong id="resultCombo">0</strong></div>
+        <div><span>平均速度</span><strong id="resultSpeed">0.0 key/s</strong></div>
+        <div><span id="resultDistanceLabel">クリア時のgap</span><strong id="resultDistance">--m</strong></div>
+        <div><span>スコア</span><strong id="resultScore">0</strong></div>
+      </div>
+      <p class="result-message" id="resultMessage"></p>
+      <div class="button-row">
+        <a class="button-primary" href="game.html">もう一度遊ぶ <span>→</span></a>
+        <a class="button-secondary" href="records.html">記録を見る</a>
+        <a class="button-secondary" href="index.html">タイトルへ</a>
+      </div>
+    </section>
+  </main>
+  <script src="assets/js/result.js" defer></script>
+</body>
+</html>
