@@ -6,12 +6,22 @@
   const ctx = canvas.getContext('2d', { alpha: false });
   if (!ctx) { document.body.textContent = 'このブラウザではCanvasを利用できません。'; return; }
 
-  // Stage 1 values: kept exactly as specified in the detailed brief.
+  // Mode and level are selected on the title menu. Level 1 preserves the original baseline.
   const WIDTH = 960, HEIGHT = 540;
-  const GOAL_DISTANCE = 120, INITIAL_GAP = 25, MAX_GAP = 40;
-  const BASE_MONSTER_SPEED = 0.7, PLAYER_X = 665, GROUND_Y = 435;
+  const URL_PARAMS = new URLSearchParams(location.search);
+  const GAME_MODE = URL_PARAMS.get('mode') === 'endless' ? 'endless' : 'normal';
+  const SELECTED_LEVEL = Math.max(1, Math.min(12, Math.floor(Number(URL_PARAMS.get('level')) || 1)));
+  const LEVEL_GOAL_DISTANCE = 120 + (SELECTED_LEVEL - 1) * 8;
+  const GOAL_DISTANCE = GAME_MODE === 'endless' ? Infinity : LEVEL_GOAL_DISTANCE;
+  const INITIAL_GAP = 25, MAX_GAP = 40;
+  const BASE_MONSTER_SPEED = 0.7 + (SELECTED_LEVEL - 1) * 0.025;
+  const PLAYER_X = 665, GROUND_Y = 435;
   const STORAGE_KEY = 'monsterTypingGame_v2';
   const LAST_RESULT_KEY = `${STORAGE_KEY}_lastResult`;
+  const SETTINGS_KEY = 'monsterTypingSettings_v1';
+  let gameSettings = { glowEffects:true, ambientEffects:true, screenShake:true };
+  try { gameSettings = { ...gameSettings, ...JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}') }; } catch (_) {}
+  const MODE_LABEL = GAME_MODE === 'endless' ? 'ENDLESS' : `NORMAL / LEVEL ${String(SELECTED_LEVEL).padStart(2,'0')}`;
 
   const DAILY_WORDS = [
     'さくら', 'でんしゃ', 'おにぎり', 'かばん', 'とけい', 'でんわ', 'かさ', 'くつ', 'ぼうし', 'めがね',
@@ -258,7 +268,7 @@
   function checkEndConditions() {
     if (state !== 'playing') return true;
     if (gap <= 0) { gap = 0; caughtGame(); return true; }
-    if (progress >= GOAL_DISTANCE) { progress = GOAL_DISTANCE; finishGame(); return true; }
+    if (GAME_MODE === 'normal' && progress >= GOAL_DISTANCE) { progress = GOAL_DISTANCE; finishGame(); return true; }
     return false;
   }
   function completePrompt() {
@@ -273,7 +283,7 @@
     totalCorrect++; combo++; maxCombo = Math.max(maxCombo, combo);
     const progressGain = combo >= 30 ? 1.2 : combo >= 10 ? 1.0 : 0.8;
     const gapGain = combo >= 30 ? 0.55 : combo >= 10 ? 0.45 : 0.35;
-    progress = Math.min(GOAL_DISTANCE, progress + progressGain);
+    progress = GAME_MODE === 'endless' ? progress + progressGain : Math.min(GOAL_DISTANCE, progress + progressGain);
     gap = Math.min(MAX_GAP, gap + gapGain); // Stage 3 later doubles this gain during boost.
     score += Math.floor(10 * (1 + combo / 50));
     typed += key;
@@ -301,7 +311,7 @@
   }
   function handleWrongKey() {
     if (state !== 'playing' || stumbleRemaining > 0) return;
-    totalMisses++; combo = 0; stumbleRemaining = 0.5; shake = 0.24; missFlash = 0.22;
+    totalMisses++; combo = 0; stumbleRemaining = 0.5; shake = gameSettings.screenShake ? 0.24 : 0; missFlash = 0.22;
     $('promptPanel').classList.add('miss-flash');
     showToast('ミス！ 0.5秒間、転倒しています', 900);
     updatePromptDisplay(); updateHud(true);
@@ -336,6 +346,9 @@
     const rate = accuracy();
     const result = {
       clear,
+      mode: GAME_MODE,
+      level: SELECTED_LEVEL,
+      modeLabel: MODE_LABEL,
       rank: clear ? rank : '',
       time: elapsed,
       accuracy: rate,
@@ -343,8 +356,8 @@
       speed: keySpeed(),
       gap,
       progress,
-      goalDistance: GOAL_DISTANCE,
-      remainingDistance: Math.max(0, GOAL_DISTANCE - progress),
+      goalDistance: GAME_MODE === 'normal' ? GOAL_DISTANCE : null,
+      remainingDistance: GAME_MODE === 'normal' ? Math.max(0, GOAL_DISTANCE - progress) : null,
       score: Math.floor(score),
       finishedAt: new Date().toISOString()
     };
@@ -358,8 +371,14 @@
     const rate = accuracy();
     const rank = rate >= 95 && gap >= 20 ? 'S' : rate >= 90 ? 'A' : rate >= 80 ? 'B' : 'C';
     score += Math.floor(gap * 100 + rate * 10);
-    savedData.bestStage1 = Math.min(savedData.bestStage1 || Infinity, elapsed);
-    savedData.bestRank1 = rankHigher(rank, savedData.bestRank1) ? rank : (savedData.bestRank1 || rank);
+    const bestTimeKey = `bestStage${SELECTED_LEVEL}`;
+    const bestRankKey = `bestRank${SELECTED_LEVEL}`;
+    savedData[bestTimeKey] = Math.min(savedData[bestTimeKey] || Infinity, elapsed);
+    savedData[bestRankKey] = rankHigher(rank, savedData[bestRankKey]) ? rank : (savedData[bestRankKey] || rank);
+    if (SELECTED_LEVEL === 1) {
+      savedData.bestStage1 = savedData[bestTimeKey];
+      savedData.bestRank1 = savedData[bestRankKey];
+    }
     saveLastResult(true, rank);
     window.location.assign('result.html');
   }
@@ -372,8 +391,16 @@
     if (!force && hudAccumulator < 0.08) return;
     hudAccumulator = 0;
     const rate = accuracy(), speed = keySpeed();
-    el.goalFill.style.width = `${Math.min(100, progress / GOAL_DISTANCE * 100)}%`;
-    el.goalLabel.textContent = `${progress.toFixed(1)} / ${GOAL_DISTANCE}m`;
+    const goalHeading = el.goalLabel.parentElement?.querySelector('span');
+    if (GAME_MODE === 'endless') {
+      if (goalHeading) goalHeading.textContent = '走行距離';
+      el.goalFill.style.width = `${(progress % 500) / 5}%`;
+      el.goalLabel.textContent = `${progress.toFixed(1)}m`;
+    } else {
+      if (goalHeading) goalHeading.textContent = `LEVEL ${String(SELECTED_LEVEL).padStart(2,'0')} / ゴール`;
+      el.goalFill.style.width = `${Math.min(100, progress / GOAL_DISTANCE * 100)}%`;
+      el.goalLabel.textContent = `${progress.toFixed(1)} / ${GOAL_DISTANCE}m`;
+    }
     el.gapFill.style.width = `${Math.max(0, Math.min(100, gap / MAX_GAP * 100))}%`;
     el.gapLabel.textContent = `${Math.max(0, gap).toFixed(1)}m`;
     el.gapFill.classList.toggle('safe', gap > 15);
@@ -672,7 +699,7 @@
       nextPrompt,
       start: startGame,
       type: (key) => window.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })),
-      getState: () => ({ state, progress, gap, combo, typed, prompt: currentPrompt?.kana, totalCorrect, totalMisses, remainingPrompts: promptBag.length, stumbleRemaining, pendingCompletionRemaining, elapsed, speed: monsterSpeed, score, accuracy: accuracy() }),
+      getState: () => ({ state, mode:GAME_MODE, level:SELECTED_LEVEL, goalDistance:GOAL_DISTANCE, progress, gap, combo, typed, prompt: currentPrompt?.kana, totalCorrect, totalMisses, remainingPrompts: promptBag.length, stumbleRemaining, pendingCompletionRemaining, elapsed, speed: monsterSpeed, score, accuracy: accuracy() }),
       set: (patch) => {
         if ('progress' in patch) progress = patch.progress;
         if ('gap' in patch) gap = patch.gap;
