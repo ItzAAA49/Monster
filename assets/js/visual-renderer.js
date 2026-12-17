@@ -13,6 +13,11 @@
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
   const mod = (n, m) => ((n % m) + m) % m;
+  function noise(n,salt=0){
+    let x=(Math.imul(n|0,374761393)+Math.imul(salt|0,668265263))|0;
+    x=Math.imul(x^(x>>>13),1274126177);
+    return ((x^(x>>>16))>>>0)/4294967295;
+  }
 
   const THEMES = [
     { name:'forest', sky:['#071322','#122432','#1b2b2d'], far:'#0b1b26', mid:'#0b171c', near:'#071014', ground:['#26382f','#0a1418'], moon:'rgba(205,231,239,.68)', haze:'rgba(104,153,165,.10)', accent:'rgba(120,191,187,.28)' },
