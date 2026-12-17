@@ -14,12 +14,14 @@
       <div class="eyebrow">YOUR RECORDS</div><h1>プレイ記録</h1>
       <p class="page-lead">このブラウザに保存されている記録です。</p>
       <div class="record-list">
-        <div><span>ステージ1 ベストタイム</span><strong id="recordBestTime">未クリア</strong></div>
-        <div><span>ステージ1 最高ランク</span><strong id="recordBestRank">--</strong></div>
+        <div><span>レベル1 ベストタイム</span><strong id="recordBestTime">未クリア</strong></div>
+        <div><span>レベル1 最高ランク</span><strong id="recordBestRank">--</strong></div>
         <div><span>全モード最高コンボ</span><strong id="recordMaxCombo">0</strong></div>
         <div><span>直近のプレイ</span><strong id="recordLastResult">まだプレイしていません</strong></div>
       </div>
-      <div class="button-row"><a class="button-primary" href="game.html">プレイする <span>→</span></a><a class="button-secondary" href="index.html">タイトルへ</a></div>
+      <h2 class="records-level-heading">ノーマル・レベル別記録</h2>
+      <div class="level-records" id="levelRecords" aria-live="polite"></div>
+      <div class="button-row"><a class="button-primary" href="index.html">モードを選んでプレイ <span>→</span></a><a class="button-secondary" href="index.html">タイトルへ</a></div>
     </section>
   </main>
   <script src="assets/js/records.js" defer></script>
