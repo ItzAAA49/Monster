@@ -889,7 +889,7 @@
     const displayGap=caught?0:gap;
     const proximity=clamp((24-displayGap)/22,0,1);
     const reveal=smooth(0,1,proximity);
-    const demonScale=.22+.84*reveal;
+    const demonScale=.22+.92*reveal;
     const demonX=82+reveal*360;
     const glowLevel=clamp(.12+proximity*.88+(caught?.3:0),0,1);
     const motion=stumbling?0:smooth(.08,.95,runnerVelocity);
