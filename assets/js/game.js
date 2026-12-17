@@ -624,20 +624,9 @@
     floor.addColorStop(0, '#142329'); floor.addColorStop(1, '#050a10');
     ctx.fillStyle = floor; ctx.fillRect(0, 420, WIDTH, 120);
   }
-  function render() {
-    if (state === 'title') { drawTitleScene(); return; }
-    if (state === 'caught' || (state === 'result' && !resultIsClear)) {
-      ctx.fillStyle = '#020408'; ctx.fillRect(0, 0, WIDTH, HEIGHT);
-      ctx.save(); ctx.shadowColor = '#ff405f'; ctx.shadowBlur = 28; ctx.fillStyle = '#ff5d70';
-      ctx.beginPath(); ctx.ellipse(450, 260, 12, 6, -.08, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.ellipse(510, 255, 12, 6, .08, 0, Math.PI * 2); ctx.fill(); ctx.restore();
-      return;
-    }
-    drawScene();
-    if (state === 'paused' || state === 'imePaused') {
-      ctx.fillStyle = 'rgba(0,0,0,.15)'; ctx.fillRect(0, 0, WIDTH, HEIGHT);
-    }
-  }
+  // The dedicated visual-renderer.js owns canvas drawing; keep game logic in this file only.
+  function render() {}
+
   function frame(timestamp) {
     if (!lastTimestamp) lastTimestamp = timestamp;
     const dt = Math.min(.05, Math.max(0, (timestamp - lastTimestamp) / 1000));
